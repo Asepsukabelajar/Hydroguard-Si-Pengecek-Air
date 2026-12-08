@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HydroGuard: Simulasi | Kelompok 2 XI TJAT</title>
+<style>
+:root{--navy:#0b2545;--navy2:#13315c;--blue:#1f6feb;--teal:#0fa3a3;--ink:#1b2430;--muted:#5d6b7a;--line:#dfe5ec;--bg:#eef2f6;--card:#fff;--ok:#1a9e55;--bad:#d64545}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 16px;
+  background:radial-gradient(1200px 600px at 15% 0%,#1f4f8f 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#0e6b74 0%,transparent 55%),var(--navy)}
+#splash.hide{display:none}
+.sp-card{background:#fff;border-radius:18px;max-width:900px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden}
+.sp-head{display:flex;gap:16px;align-items:center;padding:18px 26px;border-bottom:1px solid var(--line)}
+.sp-head img{width:48px}
+.sp-head b{display:block}.sp-head span{color:var(--muted);font-size:13px}
+.sp-body{display:grid;grid-template-columns:1.2fr 1fr}
+.sp-left{padding:24px 26px}.sp-right{padding:24px 26px;background:#f6f8fb;border-left:1px solid var(--line)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--teal)}
+.sp-title{font-size:44px;line-height:1;margin:6px 0 4px;font-weight:800;color:var(--navy)}
+.sp-sub{font-size:17px;color:var(--navy2);font-weight:600;margin-bottom:12px}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:7px}
+.steps li{display:flex;gap:10px;align-items:center;background:#f4f7fb;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.steps i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
+.members{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:14px;background:#fff;border:1px solid var(--line)}
+.members th{background:#e3ebf6;text-align:left;padding:7px 10px;font-size:12.5px}
+.members td{padding:7px 10px;border-top:1px solid var(--line)}
+.members td:last-child,.members th:last-child{text-align:center}
+.cta{margin-top:10px;width:100%;border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(135deg,#1f6feb,#0fa3a3);color:#fff;font-weight:700;font-size:15.5px}
+.cta.dark{background:linear-gradient(135deg,#0b2545,#13315c)}
+
+/* top */
+.topbar{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(160deg,#4fc3f7,#1565c0);display:grid;place-items:center}
+.brand b{font-size:18px}.brand span{display:block;font-size:12px;opacity:.75;margin-top:-2px}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:7px 12px;font-size:13.5px}
+.btn:hover{border-color:#b9c6d4}
+.btn.dark{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.small{padding:4px 10px;font-size:12.5px;border-radius:7px;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{position:sticky;top:52px;z-index:19;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 18px}
+.tab-btn{border:0;background:none;padding:12px 16px;font-weight:700;font-size:14px;color:var(--muted);border-bottom:3px solid transparent}
+.tab-btn.active{color:var(--navy);border-bottom-color:var(--blue)}
+main{max-width:1480px;margin:0 auto;padding:16px}
+.tabpane{display:grid;gap:16px}.tabpane[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0}
+.card-h{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h h2{font-size:15.5px;margin:0;color:var(--navy)}
+.card-h .sub{color:var(--muted);font-size:12.5px}
+.card-b{padding:14px 16px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.row.half{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 9px;border-radius:999px;background:#eef3f9;border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:#aab4bf;display:inline-block}
+.dot.g{background:var(--ok)}.dot.r{background:var(--bad)}.dot.y{background:#e0a100}
+
+/* skema */
+#sch{width:100%;height:auto;display:block;border-radius:0 0 14px 14px}
+#sch .w .wb{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .15s}
+#sch .w:hover .wb,#sch .w.hl .wb{stroke-width:5.5}
+#sch .w .hit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+#sch .flow{fill:none;stroke:#fff;stroke-width:1.8;stroke-dasharray:3 11;opacity:0;animation:flow .9s linear infinite;pointer-events:none}
+#sch.on .flow{opacity:.9}
+#sch .w.cut .wb{stroke:#d64545!important;stroke-dasharray:6 6}
+#sch .w.cut .flow{opacity:0}
+@keyframes flow{to{stroke-dashoffset:-28}}
+#sch [data-info]{cursor:pointer}
+#sch .vchip{opacity:0;transition:opacity .3s}
+#sch.on .vchip{opacity:1}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#111a24;color:#eaf2fa;border-radius:8px;padding:7px 10px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:none;max-width:260px}
+#tip b{color:#8fd3ff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:8px 16px 12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px}
+
+/* panel coba */
+.power{width:100%;border:0;border-radius:12px;padding:12px;font-weight:800;font-size:15px;background:#e9edf2;color:#334}
+.power.on{background:var(--ok);color:#fff;box-shadow:0 0 0 4px rgba(26,158,85,.18)}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 0 8px;font-weight:700}
+.waters{display:grid;gap:7px}
+.water{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;text-align:left}
+.water .sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+.water b{font-size:14px}.water span{margin-left:auto;font-size:12px;color:var(--muted)}
+.water.active{border-color:var(--blue);background:#f2f7ff;box-shadow:0 0 0 2px rgba(31,111,235,.15)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fafcff}
+.tile span{display:block;font-size:11.5px;color:var(--muted)}
+.tile b{font-family:ui-monospace,Consolas,monospace;font-size:18px;color:var(--navy)}
+.tile.bad{border-color:#f0b4b4;background:#fff5f5}.tile.bad b{color:#b42323}
+.bigstatus{margin-top:8px;border-radius:10px;padding:10px;font-weight:800;font-size:16px;text-align:center;background:#eef1f5;color:#556}
+.bigstatus.ok{background:#e3f6ea;color:#11753c}.bigstatus.bad{background:#fde5e5;color:#a12020}
+.bigstatus small{display:block;font-weight:600;font-size:12px;opacity:.85}
+.note{font-size:12.5px;color:var(--muted)}
+
+/* kode */
+.code-chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+.code-chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px}
+.code-chips button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.code-exp{margin:10px 16px 0;padding:9px 12px;border-radius:10px;background:#eef6ff;border:1px solid #cfe0f7;font-size:13.5px;min-height:40px}
+.code-exp b{color:var(--navy)}
+.code{position:relative;margin:10px 0 0;height:430px;overflow:auto;background:#0f1720;border-radius:0 0 14px 14px;padding:8px 0;font-size:12.5px;line-height:1.55;color:#d6e2ee}
+.code .ln{display:flex;white-space:pre;padding-right:12px}
+.code .ln i{font-style:normal;display:inline-block;width:40px;text-align:right;padding-right:12px;color:#4d6275;flex:none;user-select:none}
+.code .ln.sec{background:rgba(127,182,255,.10)}
+.code .ln.run{background:rgba(126,231,135,.22);box-shadow:inset 3px 0 0 #7ee787}
+.code .cm{color:#7f97ab}.code .kw{color:#7fb6ff}.code .st{color:#ffd479}.code .nu{color:#ffab70}.code .pp{color:#ff8fb3}.code .fn{color:#9ef0b0}
+.run-chip{font-size:12px}
+
+/* serial */
+.serial{margin:0;height:430px;overflow:auto;padding:10px 12px;background:#0d1117;color:#d1e7d6;font-size:12.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;border-radius:0 0 14px 14px}
+.serial .boot{color:#8b98a5}.serial .ok{color:#7ee787}.serial .warn{color:#ffb86b}
+
+/* jalur sinyal */
+.chain{display:grid;gap:10px}
+.crow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.crow .cn{width:84px;font-weight:700;color:var(--navy);font-size:13.5px}
+.c{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12.5px;background:#fafcff;white-space:nowrap}
+.c small{display:block;font-size:10.5px;color:var(--muted);line-height:1.1}
+.c b{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.c.air{background:#eaf6fd;border-color:#bfe1f5}.c.out{background:#e9f7ee;border-color:#bfe3cb}
+.arr{color:#9aa7b4;font-weight:700}
+
+/* hp */
+.phone{width:290px;margin:12px auto;border-radius:34px;background:#111;padding:11px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.screen{background:#f5f6f8;border-radius:25px;overflow:hidden;height:520px;display:flex;flex-direction:column}
+.notch{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:11.5px;font-weight:600}
+.ts-head{background:#2c3e50;color:#fff;padding:9px 12px}
+.ts-head b{font-size:14px;display:block}.ts-head span{font-size:11px;opacity:.8}
+.ts-body{flex:1;overflow:auto;padding:8px;display:grid;gap:8px;align-content:start}
+.fchart{background:#fff;border:1px solid #e1e4e8;border-radius:6px;padding:6px 8px}
+.fchart .t{font-size:11px;color:#444;display:flex;justify-content:space-between}
+.fchart canvas{width:100%;height:74px;display:block}
+.status-lamp{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e1e4e8;border-radius:6px;padding:8px 10px;font-size:12px}
+.lamp{width:24px;height:24px;border-radius:50%;background:#cfd6de}
+.lamp.g{background:radial-gradient(circle at 35% 35%,#8ff0b4,#1a9e55)}.lamp.r{background:radial-gradient(circle at 35% 35%,#ffb3b3,#d64545)}
+.empty{font-size:12px;color:#777;text-align:center;padding:30px 10px}
+
+/* uji */
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tcard{border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;background:#fff}
+.tcard .top{display:flex;align-items:center;gap:8px}
+.tcard .n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.tcard .in,.tcard .ex{font-size:12.5px;color:var(--muted)}
+.tcard .ex b{color:var(--ink);font-weight:600}
+.tcard .res{font-size:12.5px;background:#f6f8fb;border-radius:8px;padding:6px 8px;min-height:34px}
+.tcard .foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-weight:700;font-size:12px}
+.badge.ok{background:#e3f6ea;color:#11753c}.badge.bad{background:#fde5e5;color:#a12020}.badge.run{background:#e8f0ff;color:#1f55c7}
+
+/* kasus */
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.kcol{display:grid;gap:16px;min-width:0}
+.kwrap{position:relative}
+#kcv{width:100%;height:auto;display:block;background:#9fd2f2}
+.kcap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(92%,760px);background:rgba(11,37,69,.92);color:#fff;border-radius:12px;padding:10px 15px;font-size:14.5px;display:none}
+.kcap b{color:#8fd3ff}.kcap .stp{display:block;font-size:11px;opacity:.7;letter-spacing:.5px;text-transform:uppercase}
+.ktoast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fff;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.18);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.ktoast.show{opacity:1}
+#ktip{position:absolute;pointer-events:none;background:#111a24;color:#eaf2fa;border-radius:9px;padding:8px 11px;font-size:12.5px;display:none;max-width:270px}
+#ktip b{color:#8fd3ff}
+.storybar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 0;font-size:13px}
+.seg button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.evts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.evts .btn{font-size:12.5px;padding:7px 6px;text-align:left}
+.krow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:8px 0 6px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:8px 0 0}
+.switch{position:relative;width:40px;height:22px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#cfd8e3;border-radius:999px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+span{background:var(--ok)}
+.switch input:checked+span:before{transform:translateX(18px)}
+#klog{margin:0;height:240px;overflow:auto;padding:10px 12px;color:#d1e7d6;font-size:12.5px;line-height:1.5;white-space:pre-wrap;background:#0d1117;border-radius:0 0 14px 14px}
+#klog .warn{color:#ffb86b}
+.ptoast{margin:0 8px;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18);padding:9px 11px;font-size:12px;border-left:4px solid var(--bad);display:none}
+.ptoast b{display:block}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;background:#fafcff}
+.facts b{display:block;color:var(--navy)}
+footer{max-width:1480px;margin:0 auto;padding:4px 16px 24px;color:var(--muted);font-size:12px;text-align:center}
+@media (max-width:1150px){.row,.row.half,.kgrid{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:1fr}}
+@media (max-width:760px){.sp-body{grid-template-columns:1fr}.tgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="sp-card">
+    <div class="sp-head"><img src="data:image/png;base64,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" alt="Logo SMK Telkom"><div><b>SMK TELKOM PURWOKERTO</b><span>TJAT · PSAS Ganjil 2026/2027</span></div></div>
+    <div class="sp-body">
+      <div class="sp-left">
+        <div class="eyebrow">Smart Monitoring berbasis IoT</div>
+        <div class="sp-title">HydroGuard</div>
+        <div class="sp-sub">Smart Water Quality Monitoring System</div>
+        <div>Memantau <b>suhu, TDS, pH, dan kekeruhan</b> air toren, lalu mengirim hasilnya ke HP.</div>
+        <ol class="steps">
+          <li><i>1</i>Probe di pelampung membaca air toren</li>
+          <li><i>2</i>ADS1115 mengubah sinyal analog menjadi angka</li>
+          <li><i>3</i>ESP32 menghitung nilai &amp; menentukan status</li>
+          <li><i>4</i>Hasil tampil di Serial Monitor &amp; HP (ThingSpeak)</li>
+        </ol>
+      </div>
+      <div class="sp-right">
+        <div class="eyebrow" style="color:var(--navy2)">Kelompok 2 · XI TJAT</div>
+        <table class="members">
+          <thead><tr><th>Nama</th><th>Absen</th></tr></thead>
+          <tbody>
+            <tr><td>Aldho Buan Dwi Prakoso</td><td>2</td></tr>
+            <tr><td>Gabriell Al-kahfi</td><td>10</td></tr>
+            <tr><td>Kenzie Agian</td><td>13</td></tr>
+            <tr><td>Luis Gabriel</td><td>14</td></tr>
+          </tbody>
+        </table>
+        <div class="note">Guru: <b>Ana Durrotul Isma</b></div>
+        <button class="cta" id="startBtn">Simulasi Rangkaian &rarr;</button>
+        <button class="cta dark" id="startCase">Simulasi Kasus Toren &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="brand"><div class="logo"><svg width="16" height="20" viewBox="0 0 18 22"><path d="M9 1C9 1 2 9.5 2 14a7 7 0 0 0 14 0C16 9.5 9 1 9 1z" fill="#fff"/></svg></div>
+    <div><b>HydroGuard</b><span>Kelompok 2 · XI TJAT</span></div></div>
+  <div class="grow"></div>
+  <button class="btn dark" id="aboutBtn">Tentang</button>
+</div>
+<nav class="tabs"><button class="tab-btn active" data-tab="tabRangkaian">Simulasi Rangkaian</button><button class="tab-btn" data-tab="tabKasus">Simulasi Kasus Toren</button></nav>
+
+<main>
+<div id="tabRangkaian" class="tabpane">
+  <div class="row">
+    <section class="card">
+      <div class="card-h"><h2>Rangkaian</h2><span class="sub">arahkan kursor ke kabel atau komponen</span><span class="grow"></span>
+        <span class="chip" id="wifiChip"><span class="dot"></span> Wi-Fi: -</span></div>
+      <svg id="sch" viewBox="0 0 1160 600" aria-label="Skema rangkaian HydroGuard"></svg>
+      <div class="legend">
+        <span><i style="background:#1e6fd9"></i>DATA suhu</span><span><i style="background:#e0b000"></i>A0 TDS</span><span><i style="background:#ff7a00"></i>A1 pH</span>
+        <span><i style="background:#0aa3a3"></i>A2 kekeruhan</span><span><i style="background:#8e3fc9"></i>SDA</span><span><i style="background:#22a06b"></i>SCL</span>
+        <span><b style="color:#f08a24">3V3</b>/<b style="color:#d62d2d">5V</b> = sambung ke pin itu di ESP32</span><span>⏚ = GND</span>
+      </div>
+    </section>
+    <aside class="card">
+      <div class="card-h"><h2>Coba</h2></div>
+      <div class="card-b">
+        <button class="power" id="powerBtn">⏻ Nyalakan ESP32</button>
+        <div class="lbl">1. Pilih kondisi air</div>
+        <div class="waters" id="waters"></div>
+        <div class="lbl">2. Lihat hasil HydroGuard</div>
+        <div class="tiles">
+          <div class="tile" id="t0"><span>Suhu</span><b id="v0">-</b></div>
+          <div class="tile" id="t1"><span>TDS</span><b id="v1">-</b></div>
+          <div class="tile" id="t2"><span>pH</span><b id="v2">-</b></div>
+          <div class="tile" id="t3"><span>Kekeruhan</span><b id="v3">-</b></div>
+        </div>
+        <div class="bigstatus" id="bigStatus">Nyalakan ESP32</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="row half">
+    <section class="card">
+      <div class="card-h"><h2>Kode Program</h2><span class="sub">baris hijau = yang sedang dijalankan ESP32</span><span class="grow"></span>
+        <span class="chip run-chip" id="runChip"><span class="dot"></span> ESP32 mati</span></div>
+      <div class="code-chips" id="codeChips"></div>
+      <div class="code-exp" id="codeExp">Klik bagian di atas untuk melihat penjelasan singkat.</div>
+      <div class="code mono" id="code"></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>Serial Monitor</h2><span class="sub">115200 baud</span><span class="grow"></span><button class="btn small" id="clearSerial">Hapus</button></div>
+      <pre class="serial mono" id="serial"></pre>
+    </section>
+  </div>
+
+  <div class="row">
+    <div class="kcol">
+    <section class="card">
+      <div class="card-h"><h2>Jalur Sinyal</h2><span class="sub">air → sensor (tegangan) → ADS1115 (angka) → ESP32 (hasil)</span></div>
+      <div class="card-b"><div class="chain" id="chain"><div class="note">Nyalakan ESP32 untuk melihat aliran datanya.</div></div></div>
+    </section>
+  <section class="card">
+      <div class="card-h"><h2>Pengujian (Tabel 2.3)</h2><span class="sub">klik ▶ untuk menjalankan skenario</span><span class="grow"></span><button class="btn primary" id="runAll">▶ Jalankan semua</button></div>
+      <div class="card-b"><div class="tgrid" id="tests"></div>
+        <div class="note" style="margin-top:10px">Hasil simulasi. Laporan tetap diisi dengan hasil alat asli.</div></div>
+    </section>
+    </div>
+    <section class="card">
+      <div class="card-h"><h2>Dashboard di HP</h2><span class="sub">ThingSpeak, tiap ±20 detik</span></div>
+      <div class="phone"><div class="screen">
+        <div class="notch"><span id="phoneClock">10:00</span><span>▮▮▮ 4G</span></div>
+        <div class="ts-head"><b>HydroGuard Kelompok 2</b><span id="tsInfo">belum ada data</span></div>
+        <div class="ts-body" id="tsBody"><div class="empty" id="tsEmpty">Nyalakan ESP32 dan tunggu ±20 detik.</div></div>
+      </div></div>
+    </section>
+  </div>
+</div>
+
+<div id="tabKasus" class="tabpane" hidden>
+  <div class="kgrid">
+    <div class="kcol">
+      <section class="card">
+        <div class="card-h"><h2>Kasus: Air Toren Keruh</h2><span class="sub">klik objek di gambar</span><span class="grow"></span>
+          <span class="chip mono" id="kClock">Hari 1 · 07:00</span><span class="chip" id="kWeather">Cerah</span><span class="chip" id="kPumpChip">Pompa</span></div>
+        <div class="kwrap" id="kwrap">
+          <canvas id="kcv" width="2400" height="1360" aria-label="Animasi rumah, sumur, pompa, toren, dan HydroGuard"></canvas>
+          <div class="kcap" id="kcap"></div><div class="ktoast" id="ktoast"></div><div id="ktip"></div>
+        </div>
+        <div class="storybar">
+          <button class="btn primary" id="kPlay">▶ Putar cerita kasus</button>
+          <button class="btn" id="kFast" disabled>⏩ Percepat</button>
+          <button class="btn" id="kStop" disabled>■ Stop</button>
+          <span class="grow"></span><button class="btn" id="kReset">⟲ Ulang</button>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-h"><h2>Serial Monitor</h2><span class="sub">cuplikan tiap 5 menit simulasi</span></div>
+        <pre id="klog" class="mono"></pre>
+      </section>
+      <section class="card"><div class="card-b facts">
+        <div><b>Penyebab</b>Hujan membawa lumpur ke sumur, lalu terpompa ke toren.</div>
+        <div><b>Deteksi</b>Tegangan sensor kekeruhan turun → status PERLU DICEK di HP.</div>
+        <div><b>Penanganan</b>Matikan pompa, beri tawas, lalu kuras toren.</div>
+      </div></section>
+    </div>
+    <div class="kcol">
+      <aside class="card">
+        <div class="card-h"><h2>HydroGuard di toren</h2></div>
+        <div class="card-b">
+          <div class="tiles">
+            <div class="tile" id="kt0"><span>Suhu</span><b id="kv0">-</b></div>
+            <div class="tile" id="kt1"><span>TDS</span><b id="kv1">-</b></div>
+            <div class="tile" id="kt2"><span>pH</span><b id="kv2">-</b></div>
+            <div class="tile" id="kt3"><span>Kekeruhan</span><b id="kv3">-</b></div>
+          </div>
+          <div class="bigstatus" id="kStatus">-</div>
+          <div class="lbl">Kontrol</div>
+          <div class="krow"><span>Pompa</span></div>
+          <div class="seg" id="kPump"><button data-m="auto" class="active">Otomatis</button><button data-m="on">Nyala</button><button data-m="off">Mati</button></div>
+          <div class="krow"><span>Keran dapur</span><button class="btn small" id="kTap">Buka keran</button></div>
+          <div class="krow"><span>Cuaca</span></div>
+          <div class="seg" id="kRain"><button data-r="0" class="active">Cerah</button><button data-r="1">Hujan deras</button></div>
+          <div class="krow"><span>Kecepatan</span><span class="note">1× = 1 menit/detik</span></div>
+          <div class="seg" id="kSpeed"><button data-s="1">1×</button><button data-s="5" class="active">5×</button><button data-s="20">20×</button></div>
+          <div class="lbl">Kejadian</div>
+          <div class="evts">
+            <button class="btn" id="eMud">Lumpur masuk sumur</button><button class="btn" id="eTawas">Beri tawas</button>
+            <button class="btn" id="eKaporit">Kaporit berlebihan</button><button class="btn" id="eKuras">Kuras toren</button>
+            <button class="btn" id="eJump" style="grid-column:1/3">Lompat 1 jam ⏭</button>
+          </div>
+          <div class="tog"><span>Notifikasi HP <span class="note">(rencana PSAS Genap)</span></span><label class="switch"><input type="checkbox" id="kNotif"><span></span></label></div>
+        </div>
+      </aside>
+      <section class="card">
+        <div class="card-h"><h2>HP pemilik rumah</h2></div>
+        <div class="phone"><div class="screen">
+          <div class="notch"><span id="kPhoneClock">07:00</span><span>▮▮▮ 4G</span></div>
+          <div class="ptoast" id="kPToast"><b>HydroGuard</b><span id="kPToastTxt"></span></div>
+          <div class="ts-head"><b>HydroGuard · Toren Rumah</b><span id="kTsInfo">grafik tiap 5 menit</span></div>
+          <div class="ts-body">
+            <div class="fchart"><div class="t"><span>Field 1 · Suhu</span><b id="kfv0">-</b></div><canvas id="kfc0" width="520" height="148"></canvas></div>
+            <div class="fchart"><div class="t"><span>Field 2 · TDS</span><b id="kfv1">-</b></div><canvas id="kfc1" width="520" height="148"></canvas></div>
+            <div class="fchart"><div class="t"><span>Field 3 · pH</span><b id="kfv2">-</b></div><canvas id="kfc2" width="520" height="148"></canvas></div>
+            <div class="fchart"><div class="t"><span>Field 4 · Kekeruhan</span><b id="kfv3">-</b></div><canvas id="kfc3" width="520" height="148"></canvas></div>
+            <div class="status-lamp"><div class="lamp" id="kLamp"></div><div><b>Field 5 · Status</b><br><span id="kLampTxt">-</span></div></div>
+          </div>
+        </div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+</main>
+<footer>HydroGuard · Kelompok 2 XI TJAT · SMK Telkom Purwokerto</footer>
+<div id="tip"></div>
+
+<script>
+"use strict";
+const $ = id=>document.getElementById(id);
+const idn = (x,d)=>x.toFixed(d).replace(".",",");
+const cf = (x,d)=> (x<0?"-":"") + Math.abs(x).toFixed(d);     // format printf C
+const gauss = ()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+
+/* =========================================================
+   1. MODEL SENSOR (karakteristik komponen asli)
+   ========================================================= */
+const tdsFromV = v => (133.42*v*v*v - 255.86*v*v + 857.39*v)*0.5;
+function tdsVoltage(ppm,T){ let lo=0,hi=2.6; for(let i=0;i<50;i++){ const m=(lo+hi)/2; if(tdsFromV(m)<ppm) lo=m; else hi=m; } return Math.min(2.3, lo*(1+0.02*(T-25))); }
+function turbVoltage(ntu){ const D=5742.3*5742.3-4*1120.4*(4352.9+ntu); if(D<0) return Math.max(2.2,2.5-(ntu-3000)/4000); return Math.min(4.2,(5742.3+Math.sqrt(D))/2240.8); }
+const phVoltage = (ph,T)=> 2.50 + (7-ph)*0.18333*(T+273.15)/298.15;
+const R = { phTop:10.05, phBot:19.87, tTop:9.97, tBot:20.12 };   // resistor nyata (toleransi 1%)
+const VIN = 4.72;
+
+/* =========================================================
+   2. STATE
+   ========================================================= */
+const PRESETS = {
+  bersih:{name:"Air bersih", hint:"normal",     T:28, tds:150, ph:7.2, ntu:4,   col:"#cfe9f7"},
+  hangat:{name:"Air hangat", hint:"suhu naik",  T:45, tds:150, ph:7.2, ntu:4,   col:"#ffe1c7"},
+  asin:  {name:"Air asin",   hint:"TDS tinggi", T:28, tds:850, ph:7.3, ntu:6,   col:"#e3f1f8"},
+  asam:  {name:"Air asam",   hint:"pH rendah",  T:27, tds:300, ph:4.0, ntu:3,   col:"#f8cfcf"},
+  keruh: {name:"Air keruh",  hint:"keruh",      T:28, tds:260, ph:7.0, ntu:600, col:"#a8865a"},
+};
+const HIDDEN = { buf7:{name:"Buffer pH 7",T:25,tds:900,ph:7.0,ntu:1,col:"#e4f0a6"}, buf4:{name:"Buffer pH 4",T:25,tds:900,ph:4.0,ntu:1,col:"#f6b8b8"} };
+const S = {
+  power:false, t:0, speed:1, water:{...PRESETS.bersih}, preset:"bersih", probeT:28, probePH:7.2,
+  f:{ds:false}, cal:{PH_V7:2.50, PH_V4:3.05, KR:4.12},   // sama dengan Listing 1
+  esp:{phase:"off",next:0,wifiOn:false,wifiAt:0,waktuKirim:0,cur:null},
+  last:null, sent:[], entryId:0,
+};
+function syncCal(){}   // nilai kalibrasi hanya ada di kode program
+
+/* =========================================================
+   3. SKEMA (gaya Wokwi)
+   ========================================================= */
+const sch = $("sch");
+const COL = {dq:"#1e6fd9", a0:"#e0b000", a1:"#ff7a00", a2:"#0aa3a3", sda:"#8e3fc9", scl:"#22a06b", g:"#222"};
+function rp(pts,r=7){   // jalur siku dengan sudut membulat
+  let d=`M${pts[0][0]} ${pts[0][1]}`;
+  for(let i=1;i<pts.length-1;i++){
+    const [x0,y0]=pts[i-1],[x1,y1]=pts[i],[x2,y2]=pts[i+1];
+    const l1=Math.hypot(x1-x0,y1-y0), l2=Math.hypot(x2-x1,y2-y1), rr=Math.min(r,l1/2,l2/2);
+    d+=` L${x1-(x1-x0)/l1*rr} ${y1-(y1-y0)/l1*rr} Q${x1} ${y1} ${x1+(x2-x1)/l2*rr} ${y1+(y2-y1)/l2*rr}`;
+  }
+  const L=pts[pts.length-1]; return d+` L${L[0]} ${L[1]}`;
+}
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||11}" fill="${o.f||"#334"}" text-anchor="${o.a||"start"}" font-weight="${o.w||600}" font-family="system-ui,Segoe UI,Arial">${t}</text>`;
+function wire(id,pts,color,info){
+  const d=rp(pts);
+  return `<g class="w" id="w-${id}" data-info="${info}"><path class="wb" d="${d}" stroke="${color}"/><path class="flow" d="${d}"/><path class="hit" d="${d}"/>`+
+    `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="3.2" fill="${color}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.2" fill="${color}"/></g>`;
+}
+function tagNet(x,y,net,dir=1){   // label daya: 3V3 / 5V
+  const c = net==="5V"?"#d62d2d":"#f08a24", w=34;
+  const bx = dir>0? x+10 : x-10-w;
+  return `<g data-info="<b>${net}</b>: tersambung ke pin ${net==="5V"?"VIN (5 V)":"3V3"} ESP32"><line x1="${x}" y1="${y}" x2="${dir>0?bx:bx+w}" y2="${y}" stroke="${c}" stroke-width="3"/><rect x="${bx}" y="${y-9}" width="${w}" height="18" rx="9" fill="${c}"/>${T(bx+w/2,y+4,net,{a:"middle",f:"#fff",s:10.5,w:800})}</g>`;
+}
+function gnd(x,y,dir=1){   // simbol GND
+  const ex = x+12*dir;
+  return `<g data-info="<b>GND</b>: semua GND disatukan"><line x1="${x}" y1="${y}" x2="${ex}" y2="${y}" stroke="#222" stroke-width="3"/><line x1="${ex}" y1="${y}" x2="${ex}" y2="${y+7}" stroke="#222" stroke-width="2.5"/>`+
+    `<line x1="${ex-8}" y1="${y+7}" x2="${ex+8}" y2="${y+7}" stroke="#222" stroke-width="2.5"/><line x1="${ex-5}" y1="${y+11}" x2="${ex+5}" y2="${y+11}" stroke="#222" stroke-width="2"/><line x1="${ex-2}" y1="${y+15}" x2="${ex+2}" y2="${y+15}" stroke="#222" stroke-width="1.6"/></g>`;
+}
+function resistor(x1,y1,x2,y2,bands,label,info){
+  const L=Math.hypot(x2-x1,y2-y1), a=Math.atan2(y2-y1,x2-x1)*180/Math.PI, m=L/2;
+  let s=`<g data-info="${info}"><g transform="translate(${x1} ${y1}) rotate(${a})"><line x1="0" y1="0" x2="${L}" y2="0" stroke="#8d949b" stroke-width="2"/>`+
+    `<rect x="${m-15}" y="-6" width="30" height="12" rx="5" fill="#e9d4a6" stroke="#b79a62"/>`;
+  [-9,-4,1,9].forEach((p,i)=>{ s+=`<rect x="${m+p}" y="-6" width="2.6" height="12" fill="${bands[i]}"/>`; });
+  s+=`</g>`;
+  const horiz=Math.abs(x2-x1)>Math.abs(y2-y1);
+  s+= horiz ? T((x1+x2)/2,y1-11,label,{a:"middle",s:10.5}) : T(x1+12,(y1+y2)/2+4,label,{s:10.5});
+  return s+`</g>`;
+}
+const BAND = {k47:["#f2d22e","#8a3fbf","#d42a2a","#c9a43b"], k10:["#7b4a26","#222","#f08a24","#c9a43b"], k20:["#d42a2a","#222","#f08a24","#c9a43b"]};
+function module(x,y,w,h,title,sub,pins,info,color="#1f5fb4"){   // modul sensor, pin di sisi kanan
+  let s=`<g data-info="${info}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${color}" stroke="rgba(0,0,0,.25)"/>`+
+    T(x+10,y+19,title,{f:"#fff",s:12,w:800})+T(x+10,y+33,sub,{f:"#cfe0ff",s:10,w:500});
+  pins.forEach(([n,py])=>{ s+=`<rect x="${x+w-6}" y="${py-4}" width="12" height="8" rx="1.5" fill="#d4af37"/>`+T(x+w-10,py+4,n,{a:"end",f:"#fff",s:10}); });
+  return s+`</g>`;
+}
+function probe(y,kind){   // probe di dalam gelas + kabel ke modul
+  let s=`<path d="${rp([[72,y],[120,y]])}" stroke="#1d1d1d" stroke-width="3" fill="none"/>`;
+  if(kind==="ph") s+=`<rect x="34" y="${y-5}" width="26" height="10" rx="3" fill="#151515"/><rect x="58" y="${y-4}" width="16" height="8" fill="#151515"/><circle cx="32" cy="${y}" r="5" fill="#e3f3fb" stroke="#8ab"/>`;
+  if(kind==="tds") s+=`<rect x="40" y="${y-5}" width="34" height="10" rx="3" fill="#151515"/><rect x="30" y="${y-4}" width="11" height="2.5" fill="#c9d0d6"/><rect x="30" y="${y+1.5}" width="11" height="2.5" fill="#c9d0d6"/>`;
+  if(kind==="tb") s+=`<rect x="46" y="${y-7}" width="28" height="14" rx="3" fill="#151515"/><rect x="30" y="${y-7}" width="17" height="5" fill="#151515"/><rect x="30" y="${y+2}" width="17" height="5" fill="#151515"/>`;
+  if(kind==="ds") s+=`<rect x="56" y="${y-4}" width="18" height="8" rx="2" fill="#151515"/><rect x="28" y="${y-3.5}" width="30" height="7" rx="3" fill="#cfd5da" stroke="#8a949c"/>`;
+  return s;
+}
+const vchip=(id,x,y)=>`<g class="vchip"><rect x="${x}" y="${y-10}" width="66" height="18" rx="9" fill="#0b2545"/><text id="${id}" x="${x+33}" y="${y+3}" font-size="10.5" fill="#fff" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">-</text></g>`;
+
+function buildSchematic(){
+  let s=`<defs><pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#d5dbe2"/></pattern>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#c3c9cf"/><stop offset="1" stop-color="#e5e8eb"/></linearGradient>
+    <radialGradient id="ledOn"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff4d4d"/><stop offset="1" stop-color="#ff4d4d" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1160" height="600" fill="#fbfcfd"/><rect width="1160" height="600" fill="url(#grid)"/>`;
+  /* gelas air */
+  s+=`<g data-info="<b>Air uji</b>: ganti kondisi air di panel Coba"><path d="M14 58 L18 64 L18 496 Q18 512 34 512 L62 512 Q78 512 78 496 L78 64 L82 58" fill="#fff" stroke="#9fb3c2" stroke-width="2"/>
+    <rect id="beakerWater" x="20" y="74" width="56" height="436" rx="0" fill="#cfe9f7"/><g id="beakerMud"></g></g>`+T(48,46,"Air uji",{a:"middle",s:11.5,w:700,f:"#0b2545"});
+  /* sensor */
+  s+=probe(110,"ds")+probe(196,"tds")+probe(300,"ph")+probe(420,"tb");
+  s+=module(120,64,130,92,"DS18B20","sensor suhu",[["VDD",80],["DQ",110],["GND",140]],"<b>DS18B20</b>: suhu air, data digital ke GPIO 4","#2d3a4a");
+  s+=module(120,176,130,74,"TDS Gravity","zat terlarut",[["A",196],["+",216],["−",236]],"<b>TDS</b>: tegangan 0-2,3 V ke ADS1115 A0");
+  s+=module(120,272,130,82,"pH-4502C","keasaman",[["Po",300],["G",320],["V+",340]],"<b>pH-4502C</b>: tegangan sampai 5 V, diturunkan dulu oleh 10k/20k");
+  s+=module(120,392,130,82,"SEN0189","kekeruhan",[["A",420],["G",440],["V",460]],"<b>SEN0189</b>: makin keruh, tegangan makin turun");
+  /* daya sensor */
+  s+=`<path d="M250 80 H340" stroke="#f08a24" stroke-width="3"/>`+tagNet(340,80,"3V3")+gnd(256,140);
+  s+=tagNet(256,216,"3V3")+gnd(256,236)+gnd(256,320)+tagNet(256,340,"5V")+gnd(256,440)+tagNet(256,460,"5V");
+  s+=resistor(320,110,320,80,BAND.k47,"4,7kΩ","<b>Pull-up 4,7 kΩ</b>: menjaga sinyal DATA tetap stabil");
+  /* pembagi tegangan */
+  s+=`<path d="M250 300 H270" stroke="${COL.a1}" stroke-width="3.2"/><path d="M330 300 H360" stroke="${COL.a1}" stroke-width="3.2"/>`;
+  s+=resistor(270,300,330,300,BAND.k10,"10kΩ","<b>Pembagi tegangan</b>: 10k + 20k menurunkan 5 V menjadi ±3,3 V");
+  s+=resistor(360,306,360,352,BAND.k20,"20kΩ","<b>Pembagi tegangan</b>: resistor 20k ke GND")+`<line x1="360" y1="300" x2="360" y2="306" stroke="${COL.a1}" stroke-width="3.2"/>`+gnd(360,352,0);
+  s+=`<path d="M250 420 H270" stroke="${COL.a2}" stroke-width="3.2"/><path d="M330 420 H360" stroke="${COL.a2}" stroke-width="3.2"/>`;
+  s+=resistor(270,420,330,420,BAND.k10,"10kΩ","<b>Pembagi tegangan</b>: 10k + 20k menurunkan 5 V menjadi ±3,3 V");
+  s+=resistor(360,426,360,472,BAND.k20,"20kΩ","<b>Pembagi tegangan</b>: resistor 20k ke GND")+`<line x1="360" y1="420" x2="360" y2="426" stroke="${COL.a2}" stroke-width="3.2"/>`+gnd(360,472,0);
+  /* ADS1115 (header di kanan) */
+  const adsPins=["A3","A2","A1","A0","ALRT","ADDR","SDA","SCL","GND","VDD"], AY=i=>280+24*i;
+  s+=`<g data-info="<b>ADS1115</b>: mengubah tegangan analog menjadi angka 16-bit, dikirim lewat I2C"><rect x="640" y="258" width="120" height="256" rx="7" fill="#3a2d8f" stroke="#281f66"/>
+    <rect x="672" y="368" width="34" height="26" rx="2" fill="#111"/>`+T(700,288,"ADS1115",{a:"middle",f:"#fff",s:13,w:800})+T(700,302,"ADC 16-bit",{a:"middle",f:"#d9d2ff",s:10,w:500});
+  adsPins.forEach((p,i)=>{ s+=`<rect x="754" y="${AY(i)-4}" width="12" height="8" rx="1.5" fill="#d4af37"/>`+T(748,AY(i)+4,p,{a:"end",f:"#fff",s:10}); });
+  s+=`</g>`+gnd(766,AY(5))+gnd(766,AY(8))+tagNet(766,AY(9),"3V3");
+  /* ESP32 DevKit V1 (diputar 180°) */
+  const L=["3V3","GND","D15","D2","D4","RX2","TX2","D5","D18","D19","D21","RX0","TX0","D22","D23"], Rr=["VIN","GND","D13","D12","D14","D27","D26","D25","D33","D32","D35","D34","VN","VP","EN"];
+  const EY=i=>150+26*i, used=new Set(["3V3","GND","D4","D21","D22","VIN"]);
+  s+=`<g data-info="<b>ESP32 DevKit V1</b>: otak alat, membaca sensor &amp; mengirim lewat Wi-Fi"><rect x="960" y="112" width="140" height="440" rx="8" fill="#1d2433" stroke="#0d1524"/>
+    <rect x="1015" y="102" width="30" height="16" rx="2" fill="url(#metal)" stroke="#8a9097"/>
+    <circle id="ledESP" cx="1068" cy="128" r="3.5" fill="#5a1414"/><circle id="ledESPg" cx="1068" cy="128" r="10" fill="url(#ledOn)" opacity="0"/>
+    <rect x="990" y="440" width="80" height="96" rx="3" fill="url(#metal)" stroke="#9aa2aa"/>`+T(1030,488,"ESP-WROOM-32",{a:"middle",s:8.5,f:"#444",w:700})+
+    T(1030,300,"ESP32",{a:"middle",f:"#fff",s:14,w:800})+T(1030,315,"DevKit V1",{a:"middle",f:"#b6c3d6",s:10,w:500});
+  L.forEach((p,i)=>{ s+=`<rect x="954" y="${EY(i)-4}" width="12" height="8" rx="1.5" fill="#c9ccd1"/>`+T(970,EY(i)+4,p,{s:9.5,f:used.has(p)?"#ffd479":"#9fb0c6",w:used.has(p)?800:500}); });
+  Rr.forEach((p,i)=>{ s+=`<rect x="1094" y="${EY(i)-4}" width="12" height="8" rx="1.5" fill="#c9ccd1"/>`+T(1090,EY(i)+4,p,{a:"end",s:9.5,f:used.has(p)?"#ffd479":"#9fb0c6",w:used.has(p)?800:500}); });
+  s+=`</g>`+tagNet(954,EY(0),"3V3",-1)+gnd(954,EY(1),-1)+tagNet(1106,EY(0),"5V");
+  s+=`<g id="wifiWaves" opacity="0"><circle cx="985" cy="590" r="2.5" fill="#1f6feb"/>${[8,15,22].map(r=>`<path d="M${985-r*.7} ${590-r*.7} A ${r} ${r} 0 0 1 ${985+r*.7} ${590-r*.7}" fill="none" stroke="#1f6feb" stroke-width="2.4" stroke-linecap="round"/>`).join("")}</g>`+T(1015,594,"Wi-Fi → ThingSpeak",{s:10.5,f:"#1f6feb"});
+  /* kabel sinyal */
+  s+=wire("dq",[[250,110],[880,110],[880,EY(4)],[954,EY(4)]],COL.dq,"<b>DATA suhu</b>: DS18B20 DQ → GPIO 4");
+  s+=wire("a0",[[250,196],[816,196],[816,AY(3)],[766,AY(3)]],COL.a0,"<b>A0</b>: TDS → ADS1115 A0");
+  s+=wire("a1",[[360,300],[420,300],[420,214],[798,214],[798,AY(2)],[766,AY(2)]],COL.a1,"<b>A1</b>: pH (setelah pembagi) → ADS1115 A1");
+  s+=wire("a2",[[360,420],[440,420],[440,232],[780,232],[780,AY(1)],[766,AY(1)]],COL.a2,"<b>A2</b>: kekeruhan (setelah pembagi) → ADS1115 A2");
+  s+=wire("sda",[[766,AY(6)],[860,AY(6)],[860,EY(10)],[954,EY(10)]],COL.sda,"<b>SDA</b>: ADS1115 SDA → GPIO 21");
+  s+=wire("scl",[[766,AY(7)],[900,AY(7)],[900,EY(13)],[954,EY(13)]],COL.scl,"<b>SCL</b>: ADS1115 SCL → GPIO 22");
+  /* chip tegangan langsung */
+  s+=vchip("vc-dq",560,98)+vchip("vc-a0",560,184)+vchip("vc-a1",380,286)+vchip("vc-a2",380,406)+vchip("vc-i2c",820,400);
+  sch.innerHTML=s;
+}
+buildSchematic();
+
+/* tooltip */
+const tip=$("tip");
+document.addEventListener("mousemove",e=>{
+  const el=e.target.closest && e.target.closest("[data-info]");
+  const inSch = el && sch.contains(el);
+  document.querySelectorAll("#sch .w.hl").forEach(x=>x.classList.remove("hl"));
+  if(!inSch){ tip.style.display="none"; return; }
+  if(el.classList.contains("w")) el.classList.add("hl");
+  tip.innerHTML=el.getAttribute("data-info"); tip.style.display="block";
+  tip.style.left=Math.min(innerWidth-270,e.clientX+14)+"px"; tip.style.top=(e.clientY+14)+"px";
+});
+
+/* =========================================================
+   4. KODE PROGRAM (Listing 1) + sorotan baris
+   ========================================================= */
+const CODE = "/*\n  HydroGuard - Smart Water Quality Monitoring System\n  PSAS Ganjil 2026/2027 - XI TJAT SMK Telkom Purwokerto - Kelompok 2\n  Board   : ESP32 Dev Module (ESP32 DevKit V1)\n  Library : OneWire, DallasTemperature, Adafruit ADS1X15\n            (WiFi dan HTTPClient sudah bawaan board ESP32)\n*/\n#include <WiFi.h>\n#include <HTTPClient.h>\n#include <Wire.h>\n#include <OneWire.h>\n#include <DallasTemperature.h>\n#include <Adafruit_ADS1X15.h>\n\n// ===== 1. Wi-Fi & ThingSpeak (JANGAN dibagikan/difoto) =====\nconst char* WIFI_SSID  = \"NAMA_WIFI\";\nconst char* WIFI_PASS  = \"PASSWORD_WIFI\";\nconst char* TS_API_KEY = \"WRITE_API_KEY\";   // dari channel ThingSpeak\n\n// ===== 2. Pin dan nilai kalibrasi (sesuaikan) =====\nconst int   PIN_DS18B20    = 4;\nconst float FAKTOR_DIVIDER = 1.5;   // pembagi 10k/20k: V asli = V terbaca x 1,5\nconst float PH_V7 = 2.50;           // tegangan di buffer pH 7 (hasil kalibrasi)\nconst float PH_V4 = 3.05;           // tegangan di buffer pH 4 (hasil kalibrasi)\nconst float KERUH_BATAS_V = 4.12;   // hasil kalibrasi: jernih 4,21 V, keruh 4,03 V\n\n// ===== 3. Objek perangkat =====\nOneWire oneWire(PIN_DS18B20);\nDallasTemperature sensorSuhu(&oneWire);\nAdafruit_ADS1115 ads;\nunsigned long waktuKirim = 0;\n\n// ===== 4. Fungsi pembantu =====\nfloat bacaVolt(uint8_t kanal) {              // baca tegangan kanal ADS1115\n  return ads.computeVolts(ads.readADC_SingleEnded(kanal));\n}\n\nfloat hitungTDS(float volt, float suhu) {    // tegangan -> ppm\n  float v = volt / (1.0 + 0.02 * (suhu - 25.0));   // koreksi suhu\n  return (133.42 * v * v * v - 255.86 * v * v + 857.39 * v) * 0.5;\n}\n\nfloat hitungPH(float volt) {                 // kalibrasi 2 titik (pH 7 & 4)\n  float slope = (PH_V4 - PH_V7) / (4.0 - 7.0);\n  return 7.0 + (volt - PH_V7) / slope;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);                        // SDA, SCL\n  sensorSuhu.begin();\n  if (!ads.begin(0x48)) Serial.println(\"ADS1115 tidak terdeteksi! Cek SDA/SCL.\");\n  ads.setGain(GAIN_ONE);                     // rentang 0 - 4,096 V\n  WiFi.begin(WIFI_SSID, WIFI_PASS);          // menyambung di latar belakang\n}\n\nvoid loop() {\n  // --- 5. Baca semua sensor ---\n  sensorSuhu.requestTemperatures();\n  float suhu = sensorSuhu.getTempCByIndex(0);\n  bool suhuLepas = (suhu == DEVICE_DISCONNECTED_C);\n  if (suhuLepas) suhu = 25.0;                // nilai cadangan\n\n  float tds   = hitungTDS(bacaVolt(0), suhu);              // A0\n  float ph    = hitungPH(bacaVolt(1) * FAKTOR_DIVIDER);    // A1\n  float keruh = bacaVolt(2) * FAKTOR_DIVIDER;              // A2\n\n  // --- 6. Tentukan status kualitas air ---\n  bool normal = (ph >= 6.5 && ph <= 8.5) && (tds <= 500) && (keruh >= KERUH_BATAS_V);\n\n  // --- 7. Tampilkan di Serial Monitor ---\n  Serial.printf(\"[HydroGuard] Suhu=%.1f C%s | TDS=%.0f ppm | pH=%.2f | Keruh=%.2f V | %s\\n\",\n                suhu, suhuLepas ? \" (sensor lepas)\" : \"\", tds, ph, keruh,\n                normal ? \"NORMAL\" : \"PERLU DICEK\");\n\n  // --- 8. Kirim ke ThingSpeak tiap 20 detik (jika Wi-Fi tersambung) ---\n  if (WiFi.status() == WL_CONNECTED && millis() - waktuKirim >= 20000) {\n    waktuKirim = millis();\n    String url = String(\"http://api.thingspeak.com/update?api_key=\") + TS_API_KEY +\n                 \"&field1=\" + String(suhu) + \"&field2=\" + String(tds) +\n                 \"&field3=\" + String(ph) + \"&field4=\" + String(keruh) +\n                 \"&field5=\" + String(normal ? 1 : 0);\n    HTTPClient http;\n    http.begin(url);\n    int kode = http.GET();\n    http.end();\n    Serial.println(kode == 200 ? \"Kirim ThingSpeak: berhasil\" : \"Kirim ThingSpeak: gagal\");\n  }\n  delay(2000);                               // baca tiap 2 detik\n}";
+const codeLines = CODE.split("\n");
+const esc = s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(line){
+  const ci = (()=>{ let inS=false; for(let i=0;i<line.length-1;i++){ if(line[i]==='"') inS=!inS; if(!inS&&line[i]==="/"&&line[i+1]==="/") return i; } return -1; })();
+  let code = ci>=0? line.slice(0,ci):line, com = ci>=0? line.slice(ci):"";
+  if(/^\s*(\/\*|\*|\*\/)/.test(line)) return `<span class="cm">${esc(line)}</span>`;
+  let h = esc(code)
+    .replace(/(&quot;|")(.*?)(")/g,'<span class="st">"$2"</span>')
+    .replace(/^(\s*#\w+)/,'<span class="pp">$1</span>')
+    .replace(/\b(const|float|int|bool|void|if|else|return|unsigned|long|char|uint8_t|String)\b/g,'<span class="kw">$1</span>')
+    .replace(/\b(\d+\.?\d*)\b/g,'<span class="nu">$1</span>')
+    .replace(/\b(setup|loop|hitungTDS|hitungPH|bacaVolt)\b(?=\()/g,'<span class="fn">$1</span>');
+  return h + (com?`<span class="cm">${esc(com)}</span>`:"");
+}
+$("code").innerHTML = codeLines.map((l,i)=>`<div class="ln" id="cl${i}"><i>${i+1}</i><span>${hl(l)||" "}</span></div>`).join("");
+const findL = (s,from=0)=>{ for(let i=from;i<codeLines.length;i++) if(codeLines[i].includes(s)) return i; return -1; };
+const RANGE = (a,b)=>{ const r=[]; for(let i=a;i<=b;i++) r.push(i); return r; };
+const iSetup=findL("void setup()"), iLoop=findL("void loop()");
+const RUN = {
+  setup: RANGE(iSetup, iLoop-2),
+  conv: [findL("requestTemperatures")],
+  read: RANGE(findL("float suhu ="), findL("float keruh")),
+  status: [findL("bool normal")],
+  print: RANGE(findL("Serial.printf("), findL("Serial.printf(")+2),
+  http: RANGE(findL("if (WiFi.status()"), findL("Serial.println(kode")+1),
+  delay: [findL("delay(2000)")],
+};
+const SECTIONS = [
+  ["1 Wi-Fi", findL("// ===== 1."), findL("// ===== 2.")-1, "Nama Wi-Fi, password, dan API key ThingSpeak."],
+  ["2 Pin & kalibrasi", findL("// ===== 2."), findL("// ===== 3.")-1, "Pin sensor suhu dan angka hasil kalibrasi pH &amp; kekeruhan (KERUH_BATAS_V)."],
+  ["3 Objek", findL("// ===== 3."), findL("// ===== 4.")-1, "Membuat objek sensor suhu dan ADS1115."],
+  ["4 Rumus", findL("// ===== 4."), iSetup-1, "Fungsi baca tegangan, hitung TDS (dikoreksi suhu), dan hitung pH."],
+  ["setup()", iSetup, iLoop-1, "Jalan sekali saat ESP32 menyala: Serial, I2C, sensor, dan Wi-Fi."],
+  ["5 Baca sensor", findL("// --- 5."), findL("// --- 6.")-1, "Baca suhu, lalu tegangan A0 (TDS), A1 (pH), A2 (kekeruhan)."],
+  ["6 Status", findL("// --- 6."), findL("// --- 7.")-1, "<b>NORMAL</b> jika pH 6,5-8,5, TDS ≤ 500 ppm, dan tegangan kekeruhan ≥ KERUH_BATAS_V."],
+  ["7 Serial", findL("// --- 7."), findL("// --- 8.")-1, "Cetak semua nilai ke Serial Monitor."],
+  ["8 ThingSpeak", findL("// --- 8."), findL("delay(2000)")-1, "Tiap 20 detik kirim data ke ThingSpeak lewat Wi-Fi."],
+  ["delay", findL("delay(2000)"), findL("delay(2000)"), "Tunggu 2 detik, lalu loop() diulang."],
+];
+$("codeChips").innerHTML = SECTIONS.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join("");
+const codeBox=$("code");
+function scrollCode(line){ const el=$("cl"+line); if(el) codeBox.scrollTop = el.offsetTop - codeBox.clientHeight/3; }
+document.querySelectorAll("#codeChips button").forEach(b=>b.onclick=()=>{
+  const [n,a,z,exp]=SECTIONS[+b.dataset.i];
+  document.querySelectorAll("#codeChips button").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".code .ln.sec").forEach(x=>x.classList.remove("sec"));
+  for(let i=a;i<=z;i++) $("cl"+i)?.classList.add("sec");
+  $("codeExp").innerHTML=`<b>${n}</b>: ${exp}`; scrollCode(a); followPauseUntil=performance.now()+6000;
+});
+let runLines=[], followPauseUntil=0;
+function setRun(phase,label){
+  runLines.forEach(i=>$("cl"+i)?.classList.remove("run"));
+  runLines = RUN[phase]||[];
+  runLines.forEach(i=>$("cl"+i)?.classList.add("run"));
+  if(runLines.length && performance.now()>followPauseUntil) scrollCode(runLines[0]);
+  $("runChip").innerHTML=`<span class="dot ${S.power?"g":""}"></span> ${label}`;
+}
+
+/* =========================================================
+   5. SERIAL MONITOR
+   ========================================================= */
+const serialEl=$("serial"); let serialN=0;
+function sprint(text,cls=""){
+  const sp=document.createElement("span"); if(cls) sp.className=cls; sp.textContent=text+"\n"; serialEl.appendChild(sp);
+  if(++serialN>400){ serialEl.firstChild.remove(); serialN--; }
+  serialEl.scrollTop=serialEl.scrollHeight;
+}
+$("clearSerial").onclick=()=>{ serialEl.innerHTML=""; serialN=0; };
+
+/* =========================================================
+   6. PROGRAM ESP32 (meniru Listing 1)
+   ========================================================= */
+const BOOT=["ets Jun  8 2016 00:22:57","","rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)","configsip: 0, SPIWP:0xee","mode:DIO, clock div:1","load:0x3fff0030,len:1184","entry 0x400805e4"];
+const adsRead = vin=>Math.max(0,Math.min(32767,Math.round(vin/0.000125+gauss()*1.6)));
+const computeVolts = raw=>raw*4.096/32768;
+const hitungTDS=(volt,suhu)=>{ const v=volt/(1.0+0.02*(suhu-25.0)); return (133.42*v*v*v-255.86*v*v+857.39*v)*0.5; };
+const hitungPH = volt=>{ const slope=(S.cal.PH_V4-S.cal.PH_V7)/(4.0-7.0); return 7.0+(volt-S.cal.PH_V7)/slope; };
+function sensorOutputs(){
+  const w=S.water;
+  const vTDS=Math.max(0,tdsVoltage(w.tds,w.T)+gauss()*0.002);
+  const vPHo=Math.max(0,Math.min(VIN,phVoltage(S.probePH,w.T)+gauss()*0.003));
+  const vTBo=Math.max(0,turbVoltage(w.ntu)+gauss()*0.006);
+  return {vTDS,vPHo,vTBo,inA0:vTDS,inA1:vPHo*R.phBot/(R.phTop+R.phBot),inA2:vTBo*R.tBot/(R.tTop+R.tBot)};
+}
+function measure(){
+  const raw=sensorOutputs();
+  let suhu = S.f.ds ? -127 : Math.round((S.probeT+0.12)/0.0625)*0.0625;
+  const suhuLepas=(suhu===-127); if(suhuLepas) suhu=25.0;
+  const r0=adsRead(raw.inA0), r1=adsRead(raw.inA1), r2=adsRead(raw.inA2);
+  const vTDS=computeVolts(r0), vPH=computeVolts(r1)*1.5, keruh=computeVolts(r2)*1.5;
+  const tds=hitungTDS(vTDS,suhu), ph=hitungPH(vPH);
+  const normal=(ph>=6.5&&ph<=8.5)&&(tds<=500)&&(keruh>=S.cal.KR);
+  return {t:S.t,suhu,suhuLepas,tds,ph,keruh,vPH,normal,raw,r0,r1,r2};
+}
+const printWaiters=[], sendWaiters=[];
+function espStep(){
+  const E=S.esp;
+  while(S.power && S.t>=E.next){
+    switch(E.phase){
+      case "boot": BOOT.forEach(l=>sprint(l,"boot")); E.phase="setup"; E.next=S.t+450; setRun("setup","setup(): menyiapkan sensor & Wi-Fi"); break;
+      case "setup": E.wifiAt=S.t+2600+Math.random()*1400; E.phase="conv"; E.next=S.t+40; break;
+      case "conv": setRun("conv","membaca sensor suhu (750 ms)"); E.phase="read"; E.next=S.t+752; break;
+      case "read": E.cur=measure(); setRun("read","membaca ADS1115 A0, A1, A2"); E.phase="status"; E.next=S.t+300; break;
+      case "status": setRun("status","menentukan status"); E.phase="print"; E.next=S.t+300; break;
+      case "print": { const r=E.cur;
+        sprint(`[HydroGuard] Suhu=${cf(r.suhu,1)} C${r.suhuLepas?" (sensor lepas)":""} | TDS=${cf(r.tds,0)} ppm | pH=${cf(r.ph,2)} | Keruh=${cf(r.keruh,2)} V | ${r.normal?"NORMAL":"PERLU DICEK"}`, r.normal?"":"warn");
+        S.last=r; showResult(r); printWaiters.splice(0).forEach(f=>f(r));
+        setRun("print","Serial.printf()");
+        if(E.wifiOn && S.t-E.waktuKirim>=20000){ E.waktuKirim=S.t; E.phase="http"; E.next=S.t+380+Math.random()*420; setRun("http","mengirim ke ThingSpeak…"); }
+        else { E.phase="delay"; E.next=S.t+300; }
+      } break;
+      case "http": { const r=E.cur; sprint("Kirim ThingSpeak: berhasil","ok");
+        S.entryId++; S.sent.push({id:S.entryId,t:S.t,suhu:r.suhu,tds:r.tds,ph:r.ph,keruh:r.keruh,status:r.normal?1:0}); if(S.sent.length>40) S.sent.shift();
+        drawDash(); sendWaiters.splice(0).forEach(f=>f(true)); E.phase="delay"; E.next=S.t; } break;
+      case "delay": setRun("delay","delay(2000)"); E.phase="conv"; E.next=S.t+2000; break;
+      default: return;
+    }
+  }
+}
+
+/* =========================================================
+   7. LOOP & TAMPILAN
+   ========================================================= */
+let prev=performance.now(), lastSec=-1;
+function frame(now){
+  let dt=Math.min(120,now-prev)*S.speed; prev=now;
+  while(dt>0){ const h=Math.min(40,dt); dt-=h;
+    if(S.power){ S.t+=h;
+      S.probeT += (S.water.T-S.probeT)*(1-Math.exp(-h/6000));
+      S.probePH+= (S.water.ph-S.probePH)*(1-Math.exp(-h/4000));
+      if(!S.esp.wifiOn && S.esp.wifiAt && S.t>=S.esp.wifiAt) S.esp.wifiOn=true; }
+    espStep(); }
+  const sec=Math.floor(S.t/1000); if(sec!==lastSec){ lastSec=sec; renderSlow(); }
+  requestAnimationFrame(frame);
+}
+function renderSlow(){
+  sch.classList.toggle("on",S.power);
+  $("ledESPg").setAttribute("opacity",S.power?1:0); $("ledESP").setAttribute("fill",S.power?"#ff3030":"#5a1414");
+  $("w-dq").classList.toggle("cut",S.f.ds);
+  const wifi=S.power&&S.esp.wifiOn; $("wifiWaves").setAttribute("opacity",wifi?1:0);
+  $("wifiChip").innerHTML = !S.power?'<span class="dot"></span> Wi-Fi: -':wifi?'<span class="dot g"></span> Wi-Fi: terhubung':'<span class="dot y"></span> Wi-Fi: menyambung…';
+  const w=S.water; $("beakerWater").setAttribute("fill",w.col);
+  const n=Math.min(90,Math.round(w.ntu/7)); let p="";
+  for(let i=0;i<n;i++) p+=`<circle cx="${(24+Math.random()*48).toFixed(1)}" cy="${(80+Math.random()*424).toFixed(1)}" r="${(0.8+Math.random()*1.4).toFixed(1)}" fill="#5b3f1c" opacity=".55"/>`;
+  $("beakerMud").innerHTML=p;
+  if(S.power){ const o=sensorOutputs();
+    $("vc-dq").textContent = S.f.ds?"lepas!":`${idn(S.probeT,1)} °C`;
+    $("vc-a0").textContent=`${idn(o.inA0,2)} V`; $("vc-a1").textContent=`${idn(o.inA1,2)} V`; $("vc-a2").textContent=`${idn(o.inA2,2)} V`; $("vc-i2c").textContent="data I2C"; }
+  renderDashInfo();
+}
+function showResult(r){
+  const vals=[`${idn(r.suhu,1)} °C`,`${idn(r.tds,0)} ppm`,idn(r.ph,2),`${idn(r.keruh,2)} V`];
+  const bad=[r.suhuLepas, r.tds>500, r.ph<6.5||r.ph>8.5, r.keruh<S.cal.KR];
+  vals.forEach((v,i)=>{ $("v"+i).textContent=v; $("t"+i).classList.toggle("bad",bad[i]); });
+  const why=[]; if(bad[2]) why.push("pH"); if(bad[1]) why.push("TDS"); if(bad[3]) why.push("kekeruhan");
+  const st=$("bigStatus"); st.className="bigstatus "+(r.normal?"ok":"bad");
+  st.innerHTML = r.normal?"NORMAL<small>air aman dipakai sehari-hari</small>":`PERLU DICEK<small>${why.join(", ")} di luar batas</small>`;
+  const w=S.water, o=r.raw;
+  const C=(t,v,cls="")=>`<span class="c ${cls}"><small>${t}</small><b>${v}</b></span>`, A='<span class="arr">→</span>';
+  $("chain").innerHTML=[
+    ["Suhu", [C("air",`${idn(w.T,1)} °C`,"air"),C("DS18B20","digital"),C("ESP32",`${idn(r.suhu,1)} °C`,"out")]],
+    ["TDS",  [C("air",`${w.tds} ppm`,"air"),C("sensor",`${idn(o.vTDS,2)} V`),C("ADS1115",r.r0),C("ESP32",`${idn(r.tds,0)} ppm`,"out")]],
+    ["pH",   [C("air",`pH ${idn(w.ph,1)}`,"air"),C("sensor",`${idn(o.vPHo,2)} V`),C("pembagi",`${idn(o.inA1,2)} V`),C("ADS1115",r.r1),C("ESP32",`pH ${idn(r.ph,2)}`,"out")]],
+    ["Kekeruhan",[C("air",`${w.ntu} NTU`,"air"),C("sensor",`${idn(o.vTBo,2)} V`),C("pembagi",`${idn(o.inA2,2)} V`),C("ADS1115",r.r2),C("ESP32",`${idn(r.keruh,2)} V`,"out")]],
+  ].map(([n,cs])=>`<div class="crow"><span class="cn">${n}</span>${cs.join(A)}</div>`).join("");
+}
+
+/* ---- dashboard HP ---- */
+const FIELDS=[["suhu","Suhu","°C",1],["tds","TDS","ppm",0],["ph","pH","",2],["keruh","Kekeruhan","V",2]];
+function drawDash(){
+  if(!$("fc0")){ $("tsBody").innerHTML = FIELDS.map((f,i)=>`<div class="fchart"><div class="t"><span>Field ${i+1} · ${f[1]}</span><b id="fv${i}">-</b></div><canvas id="fc${i}" width="520" height="148"></canvas></div>`).join("")+
+    `<div class="status-lamp"><div class="lamp" id="lamp"></div><div><b>Field 5 · Status</b><br><span id="lampTxt">-</span></div></div>`; }
+  const data=S.sent;
+  FIELDS.forEach((f,i)=>{ const cv=$("fc"+i), g=cv.getContext("2d"), W=cv.width, H=cv.height; g.clearRect(0,0,W,H);
+    const vals=data.map(d=>d[f[0]]); let mn=Math.min(...vals), mx=Math.max(...vals); if(mx-mn<1e-6){mn-=1;mx+=1;} const pad=(mx-mn)*.15; mn-=pad; mx+=pad;
+    const L=66,Rr=12,Tt=12,B=26; g.strokeStyle="#e7e9ec"; g.fillStyle="#777"; g.font="19px Arial"; g.textAlign="right";
+    for(let k=0;k<=2;k++){ const y=Tt+(H-Tt-B)*k/2; g.beginPath(); g.moveTo(L,y); g.lineTo(W-Rr,y); g.stroke(); g.fillText((mx-(mx-mn)*k/2).toFixed(f[3]),L-8,y+7); }
+    const xs=k=>data.length<2?(L+W-Rr)/2:L+(W-L-Rr)*k/(data.length-1), ys=v=>Tt+(H-Tt-B)*(1-(v-mn)/(mx-mn));
+    g.strokeStyle="#d62020"; g.lineWidth=3; g.beginPath(); vals.forEach((v,k)=>k?g.lineTo(xs(k),ys(v)):g.moveTo(xs(k),ys(v))); g.stroke();
+    g.fillStyle="#d62020"; vals.forEach((v,k)=>{ g.beginPath(); g.arc(xs(k),ys(v),4.5,0,7); g.fill(); });
+    $("fv"+i).textContent=`${idn(vals[vals.length-1],f[3])} ${f[2]}`; });
+  const last=data[data.length-1];
+  $("lamp").className="lamp "+(last.status?"g":"r"); $("lampTxt").textContent=last.status?"1 = NORMAL":"0 = PERLU DICEK";
+}
+function renderDashInfo(){
+  const base=new Date(Date.UTC(2026,11,2,3,0,0)+S.t);
+  $("phoneClock").textContent=`${String(base.getUTCHours()+7).padStart(2,"0")}:${String(base.getUTCMinutes()).padStart(2,"0")}`;
+  const last=S.sent[S.sent.length-1];
+  $("tsInfo").textContent = last?`${S.entryId} entri · terakhir ${Math.max(0,Math.round((S.t-last.t)/1000))} detik lalu`:"belum ada data";
+}
+
+/* =========================================================
+   8. KONTROL
+   ========================================================= */
+function powerOn(){ if(S.power) return; S.power=true; S.t=0; S.esp={phase:"boot",next:200,wifiOn:false,wifiAt:0,waktuKirim:0,cur:null};
+  $("powerBtn").classList.add("on"); $("powerBtn").textContent="⏻ Matikan ESP32"; renderSlow(); }
+function powerOff(){ S.power=false; S.esp.phase="off"; S.esp.wifiOn=false; setRun("none","ESP32 mati");
+  $("powerBtn").classList.remove("on"); $("powerBtn").textContent="⏻ Nyalakan ESP32";
+  $("bigStatus").className="bigstatus"; $("bigStatus").textContent="Nyalakan ESP32"; renderSlow(); }
+$("powerBtn").onclick=()=>S.power?powerOff():powerOn();
+$("waters").innerHTML=Object.entries(PRESETS).map(([k,p])=>`<button class="water" data-k="${k}"><span class="sw" style="background:${p.col}"></span><b>${p.name}</b><span>${p.hint}</span></button>`).join("");
+document.querySelectorAll(".water").forEach(b=>b.onclick=()=>setPreset(b.dataset.k));
+function setPreset(k){ S.preset=k; S.water={...(PRESETS[k]||HIDDEN[k])}; document.querySelectorAll(".water").forEach(b=>b.classList.toggle("active",b.dataset.k===k)); renderSlow(); }
+function setSpeed(v){ S.speed=v; }
+
+/* =========================================================
+   9. PENGUJIAN (Tabel 2.3)
+   ========================================================= */
+const nextPrint=()=>new Promise(r=>printWaiters.push(r));
+async function prints(n){ let r; for(let i=0;i<n;i++) r=await nextPrint(); return r; }
+async function until(c,max){ let r; for(let i=0;i<max;i++){ r=await nextPrint(); if(c(r)) return r; } return r; }
+const nextSend=()=>new Promise(r=>sendWaiters.push(r));
+const simTimers=[]; function setTimeoutSim(fn,ms){ simTimers.push({at:S.t+ms,fn}); }
+setInterval(()=>{ for(let i=simTimers.length-1;i>=0;i--) if(S.t>=simTimers[i].at){ const f=simTimers[i].fn; simTimers.splice(i,1); f(); } },50);
+const short=r=>`${idn(r.suhu,1)} °C · ${idn(r.tds,0)} ppm · pH ${idn(r.ph,2)} · ${idn(r.keruh,2)} V → <b>${r.normal?"NORMAL":"PERLU DICEK"}</b>`;
+const TESTS=[
+  {n:1,sk:"Kondisi normal",in:"Air bersih",ex:"semua wajar, NORMAL",run:async()=>{ setPreset("bersih"); const r=await prints(3); return {ok:r.normal,txt:short(r)}; }},
+  {n:2,sk:"Perubahan suhu",in:"Air hangat → air bersih",ex:"suhu naik lalu turun",run:async()=>{ setPreset("bersih"); const a=await prints(1); setPreset("hangat"); const b=await until(r=>r.suhu>=43,14); setPreset("bersih"); const c=await until(r=>r.suhu<=30,16);
+     return {ok:b.suhu>a.suhu+8&&c.suhu<b.suhu-8,txt:`${idn(a.suhu,1)} → ${idn(b.suhu,1)} → ${idn(c.suhu,1)} °C`}; }},
+  {n:3,sk:"Perubahan TDS",in:"Air bersih → air asin",ex:"TDS naik",run:async()=>{ setPreset("bersih"); const a=await prints(2); setPreset("asin"); const b=await prints(3);
+     return {ok:b.tds>a.tds+300,txt:`${idn(a.tds,0)} → ${idn(b.tds,0)} ppm`}; }},
+  {n:4,sk:"Uji pH",in:"Buffer pH 7 → pH 4",ex:"terbaca ±7 lalu ±4",run:async()=>{ setPreset("buf7"); const a=await prints(7); setPreset("buf4"); const b=await prints(8);
+     return {ok:Math.abs(a.ph-7)<0.3&&Math.abs(b.ph-4)<0.3,txt:`pH ${idn(a.ph,2)} → ${idn(b.ph,2)}`}; }},
+  {n:5,sk:"Kekeruhan",in:"Air bersih → air keruh",ex:"tegangan turun, PERLU DICEK",run:async()=>{ setPreset("bersih"); const a=await prints(3); setPreset("keruh"); const b=await prints(3);
+     return {ok:b.keruh<a.keruh-0.05&&!b.normal,txt:`${idn(a.keruh,2)} → ${idn(b.keruh,2)} V · <b>${b.normal?"NORMAL":"PERLU DICEK"}</b>`}; }},
+  {n:6,sk:"Sensor lepas",in:"Kabel DATA DS18B20 dicabut",ex:"tidak macet, suhu cadangan 25 °C",run:async()=>{ setPreset("bersih"); await prints(1); S.f.ds=true; renderSlow(); const a=await prints(2); S.f.ds=false; renderSlow(); const b=await prints(2);
+     return {ok:a.suhuLepas&&a.suhu===25&&!b.suhuLepas,txt:`tercetak "25.0 C (sensor lepas)", program tetap jalan`}; }},
+  {n:7,sk:"Koneksi Wi-Fi",in:"Dashboard dibuka di HP",ex:"data terbarui ±20 detik",run:async()=>{ setPreset("bersih");
+     const w=()=>Promise.race([nextSend(),new Promise(r=>setTimeoutSim(()=>r(false),45000))]); const a=await w(), b=a&&await w();
+     const x=S.sent[S.sent.length-2], y=S.sent[S.sent.length-1]; return {ok:!!b,txt:b?`entri #${x.id} → #${y.id}, jarak ${idn((y.t-x.t)/1000,1)} detik`:"tidak terkirim"}; }},
+  {n:8,sk:"Uji pelampung",in:"Air toren turun 95% → 20%",ex:"probe tetap terendam",run:async()=>{
+     const save=K; K=newK(); K.silent=true; K.level=950; setPumpMode("off"); K.keran=true; let dry=false, lo=1e9, hi=-1e9;
+     while(K.level>200){ stepK(0.25); if(K.read){ if(K.read.empty) dry=true; lo=Math.min(lo,K.read.tds); hi=Math.max(hi,K.read.tds); } }
+     K=save; setPumpMode(K.pumpMode); await new Promise(r=>setTimeout(r,400));
+     return {ok:!dry&&hi-lo<25,txt:`probe ${dry?"sempat kering":"tetap terendam"}, TDS ${idn(lo,0)}-${idn(hi,0)} ppm`}; }},
+];
+$("tests").innerHTML=TESTS.map(t=>`<div class="tcard"><div class="top"><span class="n">${t.n}</span><b>${t.sk}</b></div><div class="in">${t.in}</div><div class="ex">Harapan: <b>${t.ex}</b></div><div class="res" id="tr${t.n}">-</div><div class="foot"><span id="ts${t.n}"></span><button class="btn small" data-t="${t.n}">▶ Jalankan</button></div></div>`).join("");
+document.querySelectorAll("#tests button[data-t]").forEach(b=>b.onclick=()=>runTests([+b.dataset.t]));
+let busy=false;
+async function runTests(list){
+  if(busy) return; busy=true;
+  const btns=document.querySelectorAll("#tests button, #runAll, .water, #powerBtn"); btns.forEach(b=>b.disabled=true);
+  setSpeed(20); S.f.ds=false; if(!S.power) powerOn(); if(!S.last) await nextPrint();
+  for(const n of list){ const t=TESTS.find(x=>x.n===n); $("ts"+n).innerHTML='<span class="badge run">berjalan…</span>'; $("tr"+n).textContent="…";
+    const res=await t.run(); $("tr"+n).innerHTML=res.txt; $("ts"+n).innerHTML=res.ok?'<span class="badge ok">✓ Sesuai</span>':'<span class="badge bad">✗ Belum</span>'; }
+  setPreset("bersih"); setSpeed(1); btns.forEach(b=>b.disabled=false); busy=false;
+}
+$("runAll").onclick=()=>runTests(TESTS.map(t=>t.n));
+
+/* ---- mulai ---- */
+setPreset("bersih"); setRun("none","ESP32 mati"); requestAnimationFrame(frame);
+$("startBtn").onclick=()=>$("splash").classList.add("hide");
+$("aboutBtn").onclick=()=>$("splash").classList.remove("hide");
+
+/* =========================================================
+   10. SIMULASI KASUS TOREN (animasi canvas)
+   ========================================================= */
+const kcv=$("kcv"), kx=kcv.getContext("2d");
+const KW=1200, KH=680, GY=570, CAP=1000;
+const TOREN={x:335,y:118,w:130,h:142, wx:350,wy:130,ww:100,wh:122};   // wy+wh = 252 (dasar dalam)
+const lerp=(a,b,t)=>a+(b-a)*t;
+const mixRGB=(a,b,t)=>a.map((v,i)=>Math.round(lerp(v,b[i],Math.max(0,Math.min(1,t)))));
+const rgba=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const waterRGB=ntu=>mixRGB([105,180,228],[128,92,48],Math.min(.92,Math.pow(Math.max(0,ntu)/800,.55)));
+const ntuFromV=v=>Math.max(0,-1120.4*v*v+5742.3*v-4352.9);
+
+let K;
+function newK(){
+  return { t:7*60, speed:5, boost:false,
+    level:700, q:{c:3,f:2,tds:180,ph:7.2,T:27}, sed:4,
+    well:{ntu:5,tds:180,ph:7.1,T:27},
+    rain:false, rainVis:0, pumpMode:"auto", pumpOn:false, keran:false, drain:false, tawasUntil:-1,
+    basin:0, puddle:0, fan:0, read:null, lastMin:-1, sent:[], prevNormal:true, hl:null };
+}
+K=newK();
+
+/* ---------- fisika air ---------- */
+function airTemp(h){ return K.rain ? 24.5 : 29+4*Math.sin(2*Math.PI*(h-8)/24); }
+function stepK(dt){
+  const h=(K.t/60)%24, w=K.well, q=K.q;
+  // sumur: hujan membawa lumpur (naik cepat, pulih lambat)
+  const nT=K.rain?1000:5; w.ntu+=(nT-w.ntu)*(1-Math.exp(-dt/(nT>w.ntu?35:240)));
+  w.ph +=((K.rain?6.7:7.1)-w.ph)*(1-Math.exp(-dt/90));
+  w.tds+=((K.rain?150:180)-w.tds)*(1-Math.exp(-dt/120));
+  w.T  +=((K.rain?26:27)-w.T)*(1-Math.exp(-dt/200));
+  // pompa (pelampung mekanis: nyala < 40 %, mati > 95 %)
+  if(K.drain) K.pumpOn=false;
+  else if(K.pumpMode==="on") K.pumpOn=K.level<CAP;
+  else if(K.pumpMode==="off") K.pumpOn=false;
+  else K.pumpOn = K.pumpOn ? K.level<0.95*CAP : K.level<0.40*CAP;
+  let inflow=K.pumpOn?28*dt:0; if(K.level+inflow>CAP) inflow=Math.max(0,CAP-K.level);
+  const out = K.keran&&K.level>0 ? Math.min(K.level,10*dt) : 0;
+  const dr  = K.drain ? Math.min(K.level,80*dt) : 0;
+  if(inflow>0){
+    const V=K.level, mix=(x,xi)=>(x*V+xi*inflow)/(V+inflow);
+    q.c=mix(q.c,w.ntu*.5); q.f=mix(q.f,w.ntu*.5); q.tds=mix(q.tds,w.tds); q.ph=mix(q.ph,w.ph); q.T=mix(q.T,w.T);
+  }
+  K.level=Math.max(0,Math.min(CAP,K.level+inflow-out-dr));
+  if(K.drain){ K.puddle=Math.min(1,K.puddle+dt*.02);
+    if(K.level<=0.5){ K.level=0; K.drain=false; K.sed=0; q.c=0; q.f=0; ktoast("Toren kosong dan sudah disikat bersih"); } }
+  else K.puddle=Math.max(0,K.puddle-dt*.004);
+  // pengendapan lumpur (kasar cepat, halus lambat; tawas mempercepat yang halus)
+  const V=K.level/1000;
+  const dC=q.c*(1-Math.exp(-dt/(K.pumpOn?60:25))), dF=q.f*(1-Math.exp(-dt/(K.t<K.tawasUntil?30:480)));
+  q.c-=dC; q.f-=dF; K.sed+=(dC+dF)*V;
+  // arus pompa mengaduk endapan saat level rendah
+  if(K.pumpOn && K.level<0.35*CAP && V>0.01){ const r=K.sed*0.03*dt; K.sed-=r; q.c+=r/V; }
+  // suhu: mengikuti udara + panas matahari
+  const gain=(!K.rain&&h>6&&h<18)?6*Math.sin(Math.PI*(h-6)/12):0;
+  if(K.level>0) q.T+=(airTemp(h)+gain-q.T)*(1-Math.exp(-dt/180));
+  K.basin = (K.keran&&K.level>0) ? Math.min(1,K.basin+dt*.5) : Math.max(0,K.basin-dt*.3);
+  K.t+=dt;
+  const m=Math.floor(K.t);
+  if(m!==K.lastMin){ K.lastMin=m; K.read=kRead(); if(m%5===0) kRecord(K.read); }
+}
+function kRead(){
+  const q=K.q, empty=K.level<0.15*CAP, h=(K.t/60)%24;
+  const w = empty ? {T:airTemp(h),tds:0,ph:7+gauss()*0.4,ntu:0} : {T:q.T,tds:q.tds,ph:q.ph,ntu:q.c+q.f};
+  const suhu=Math.round((w.T+0.12)/0.0625)*0.0625;
+  const vTDSo=Math.max(0,tdsVoltage(w.tds,w.T)+gauss()*0.002);
+  const vPHo=Math.max(0,phVoltage(w.ph,w.T)+gauss()*0.003);
+  const vTBo=Math.max(0,turbVoltage(w.ntu)+gauss()*0.006);
+  const r0=adsRead(vTDSo), r1=adsRead(vPHo*R.phBot/(R.phTop+R.phBot)), r2=adsRead(vTBo*R.tBot/(R.tTop+R.tBot));
+  const tds=hitungTDS(computeVolts(r0),suhu), ph=hitungPH(computeVolts(r1)*1.5), keruh=computeVolts(r2)*1.5;
+  const bad=[]; if(ph<6.5||ph>8.5) bad.push("pH"); if(tds>500) bad.push("TDS"); if(keruh<S.cal.KR) bad.push("kekeruhan");
+  const normal=bad.length===0;
+  const line=`[HydroGuard] Suhu=${cf(suhu,1)} C | TDS=${cf(tds,0)} ppm | pH=${cf(ph,2)} | Keruh=${cf(keruh,2)} V | ${normal?"NORMAL":"PERLU DICEK"}`;
+  if(!K.silent && K.prevNormal && !normal && $("kNotif").checked) phoneToast(`Kualitas air PERLU DICEK (${bad.join(", ")}). Jangan dipakai untuk masak/minum dulu.`);
+  K.prevNormal=normal;
+  return {suhu,tds,ph,keruh,normal,bad,line,empty};
+}
+const kLogLines=[];
+function kRecord(r){
+  if(K.silent) return;
+  K.sent.push({t:K.t,suhu:r.suhu,tds:r.tds,ph:r.ph,keruh:r.keruh,status:r.normal?1:0}); if(K.sent.length>96) K.sent.shift();
+  const el=$("klog"), sp=document.createElement("span");
+  sp.className=r.normal?"":"warn"; sp.textContent=`${kTime(K.t)} -> ${r.line}\n`; el.appendChild(sp); kLogLines.push(sp);
+  while(kLogLines.length>300) kLogLines.shift().remove();
+  el.scrollTop=el.scrollHeight; kDashDirty=true;
+}
+const kTime=t=>{ const m=Math.floor(t)%1440; return `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`; };
+
+/* ---------- partikel, hujan, awan ---------- */
+const parts=Array.from({length:240},()=>({x:Math.random(),y:Math.random(),s:.7+Math.random()*1.8,v:.3+Math.random(),a:.35+Math.random()*.45}));
+const drops=Array.from({length:260},()=>({x:Math.random()*KW*1.1,y:Math.random()*GY,l:10+Math.random()*12,v:.6+Math.random()*.5}));
+const clouds=[{x:80,y:70,s:1,v:1},{x:520,y:48,s:.8,v:.7},{x:900,y:90,s:1.15,v:.9}];
+const stars=Array.from({length:70},()=>({x:Math.random()*KW,y:Math.random()*300,r:Math.random()*1.3+.3}));
+
+/* ---------- gambar ---------- */
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function cloud(g,x,y,s,col){ g.fillStyle=col; g.beginPath();
+  [[0,0,28],[30,-14,34],[66,-4,30],[94,6,22],[44,10,30]].forEach(([dx,dy,r])=>{ g.moveTo(x+dx*s+r*s,y+dy*s); g.arc(x+dx*s,y+dy*s,r*s,0,7); }); g.fill(); }
+function pipe(g,pts,flow,col,now,w=8){
+  g.lineJoin="round"; g.lineCap="round";
+  g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+  g.strokeStyle="#9aa3ab"; g.lineWidth=w; g.stroke(); g.strokeStyle="#dfe3e7"; g.lineWidth=w-3; g.stroke();
+  if(flow){ g.setLineDash([7,9]); g.lineDashOffset=-now*0.06; g.strokeStyle=col; g.lineWidth=w-4; g.stroke(); g.setLineDash([]); }
+}
+function tagK(g,x,y,t,dark=true){
+  g.font="600 11px system-ui,Segoe UI,Arial"; const w=g.measureText(t).width+14;
+  g.fillStyle=dark?"rgba(11,37,69,.88)":"rgba(255,255,255,.92)"; rr(g,x,y-13,w,19,9.5); g.fill();
+  g.fillStyle=dark?"#fff":"#0b2545"; g.textAlign="left"; g.fillText(t,x+7,y+1);
+}
+function hint(g,x,y,t,now){
+  const p=(now/900)%1;
+  g.strokeStyle=`rgba(255,170,0,${1-p})`; g.lineWidth=2; g.beginPath(); g.arc(x,y,6+p*12,0,7); g.stroke();
+  g.fillStyle="#ffaa00"; g.beginPath(); g.arc(x,y,4,0,7); g.fill();
+  if(t){ tagK(g,x+10,y-10,t,false); }
+}
+
+function drawK(now){
+  const g=kx; g.setTransform(2,0,0,2,0,0);
+  const h=(K.t/60)%24;
+  const day = (h>=5.5&&h<=18.5) ? Math.max(0,Math.min(1,Math.sin(Math.PI*(h-5.5)/13)*1.7)) : 0;
+  const rk=K.rainVis;
+  /* langit */
+  let top=mixRGB([10,22,46],[88,165,228],day), bot=mixRGB([34,52,88],[198,230,250],day);
+  top=mixRGB(top,[92,102,114],rk*.7); bot=mixRGB(bot,[150,158,166],rk*.6);
+  let gr=g.createLinearGradient(0,0,0,GY); gr.addColorStop(0,rgba(top)); gr.addColorStop(1,rgba(bot)); g.fillStyle=gr; g.fillRect(0,0,KW,GY);
+  if(day<.7){ g.fillStyle=`rgba(255,255,255,${(1-day/.7)*(1-rk)*.8})`; stars.forEach(s=>{ g.beginPath(); g.arc(s.x,s.y,s.r,0,7); g.fill(); }); }
+  if(h>5.3&&h<18.7){ const a=Math.PI*(h-6)/12, x=600-540*Math.cos(a), y=360-300*Math.sin(a);
+    g.fillStyle=`rgba(255,214,74,${.25*(1-rk)})`; g.beginPath(); g.arc(x,y,44,0,7); g.fill();
+    g.fillStyle=`rgba(255,214,74,${1-rk*.85})`; g.beginPath(); g.arc(x,y,24,0,7); g.fill(); }
+  else { const hh=(h+12)%24, a=Math.PI*(hh-6)/12, x=600-540*Math.cos(a), y=360-300*Math.sin(a);
+    g.fillStyle=`rgba(242,244,248,${1-rk*.85})`; g.beginPath(); g.arc(x,y,17,0,7); g.fill(); g.fillStyle=rgba(top); g.beginPath(); g.arc(x+7,y-4,15,0,7); g.fill(); }
+  clouds.forEach(c=>{ const x=((c.x+now*0.006*c.v)%1500)-150; cloud(g,x,c.y,c.s,`rgba(255,255,255,${(.35+day*.55)*(1-rk*.5)})`); });
+  if(rk>0.01){ for(let i=0;i<9;i++) cloud(g,i*150-40+Math.sin(now/3000+i)*8,40+(i%3)*18,1.35,`rgba(84,92,104,${rk*.95})`); }
+  /* bukit & tanah */
+  g.fillStyle=rgba(mixRGB(mixRGB([28,52,40],[110,165,105],day),[80,95,90],rk*.5));
+  g.beginPath(); g.moveTo(0,GY); g.bezierCurveTo(150,470,330,500,520,520); g.bezierCurveTo(700,470,900,490,1200,500); g.lineTo(1200,GY); g.fill();
+  g.fillStyle=rgba(mixRGB([40,80,40],[96,170,80],day)); g.fillRect(0,GY-6,KW,14);
+  gr=g.createLinearGradient(0,GY,0,KH); gr.addColorStop(0,"#7a5a3a"); gr.addColorStop(1,"#4a3523"); g.fillStyle=gr; g.fillRect(0,GY+8,KW,KH-GY);
+  if(K.puddle>0.01){ g.fillStyle=rgba(waterRGB(K.q.c+K.q.f+80),.75); g.beginPath(); g.ellipse(352,GY+4,20+K.puddle*60,4+K.puddle*3,0,0,7); g.fill(); }
+
+  /* sumur (potongan) */
+  g.fillStyle="#3b2a1c"; g.fillRect(84,GY,72,104);
+  g.fillStyle=rgba(waterRGB(K.well.ntu),.95); g.fillRect(88,620,64,54);
+  g.fillStyle="#b9b4ab"; g.fillRect(70,520,16,GY-520+8); g.fillRect(154,520,16,GY-520+8);
+  g.fillStyle="#cfcac1"; g.beginPath(); g.ellipse(120,520,50,10,0,0,7); g.fill(); g.fillStyle="#2a2018"; g.beginPath(); g.ellipse(120,520,34,6,0,0,7); g.fill();
+  /* pipa masuk: sumur → pompa → toren */
+  const inCol=rgba(waterRGB(K.well.ntu),.95);
+  pipe(g,[[120,650],[120,500],[188,500],[188,548],[204,548]],K.pumpOn,inCol,now);
+  pipe(g,[[272,540],[300,540],[300,92],[390,92],[390,122]],K.pumpOn,inCol,now);
+  /* menara */
+  g.strokeStyle="#6f7a84"; g.lineWidth=6; g.lineCap="butt";
+  [[342,GY,350,266],[458,GY,450,266]].forEach(([a,b,c,d])=>{ g.beginPath(); g.moveTo(a,b); g.lineTo(c,d); g.stroke(); });
+  g.lineWidth=2.5; for(let y=300;y<GY-20;y+=70){ g.beginPath(); g.moveTo(349,y); g.lineTo(451,y+70); g.moveTo(451,y); g.lineTo(349,y+70); g.moveTo(348,y); g.lineTo(452,y); g.stroke(); }
+  g.fillStyle="#5c666f"; g.fillRect(326,260,148,9);
+  /* katup kuras */
+  pipe(g,[[372,262],[372,282],[352,282],[352,300]],K.drain,rgba(waterRGB(K.q.c+K.q.f),.95),now,6);
+  g.fillStyle="#d64545"; g.fillRect(358,276,10,5);
+  if(K.drain){ g.strokeStyle=rgba(waterRGB(K.q.c+K.q.f+40),.85); g.lineWidth=4; g.beginPath(); g.moveTo(352,302); g.lineTo(352+Math.sin(now/90)*1.5,GY); g.stroke(); }
+  /* pipa keluar: toren → rumah */
+  const tCol=rgba(waterRGB(K.q.c+K.q.f),.95), flowOut=K.keran&&K.level>0;
+  pipe(g,[[412,262],[412,420],[640,420],[785,420],[785,438]],flowOut,tCol,now);
+
+  /* toren */
+  const T=TOREN;
+  gr=g.createLinearGradient(T.x,0,T.x+T.w,0); gr.addColorStop(0,"#b9c7d2"); gr.addColorStop(.35,"#eef3f7"); gr.addColorStop(1,"#a9b8c4");
+  g.fillStyle=gr; rr(g,T.x,T.y,T.w,T.h,18); g.fill();
+  g.fillStyle="#dde6ed"; g.beginPath(); g.ellipse(400,T.y+2,62,13,0,0,7); g.fill();
+  g.fillStyle="#9fb0bd"; g.beginPath(); g.ellipse(400,T.y-6,22,6,0,0,7); g.fill(); g.fillRect(378,T.y-6,44,6);
+  g.strokeStyle="rgba(90,110,125,.35)"; g.lineWidth=1.5; [150,190,230].forEach(y=>{ g.beginPath(); g.moveTo(T.x+2,y); g.lineTo(T.x+T.w-2,y); g.stroke(); });
+  // potongan dalam
+  g.save(); rr(g,T.wx,T.wy,T.ww,T.wh,9); g.clip();
+  g.fillStyle="#eef2f5"; g.fillRect(T.wx,T.wy,T.ww,T.wh);
+  const frac=K.level/CAP, bottom=T.wy+T.wh, wt=bottom-frac*(T.wh-20), ntu=K.q.c+K.q.f;   // sisakan ruang udara di bawah tutup
+  const sedH=Math.min(26,K.sed*0.05);
+  if(K.level>0){
+    g.fillStyle=rgba(waterRGB(ntu),.9); g.fillRect(T.wx,wt,T.ww,bottom-wt);
+    g.strokeStyle="rgba(255,255,255,.6)"; g.lineWidth=1.5; g.beginPath();
+    for(let x=T.wx;x<=T.wx+T.ww;x+=4){ const y=wt+Math.sin(x/9+now/(K.pumpOn?120:500))*(K.pumpOn?1.8:.8); x===T.wx?g.moveTo(x,y):g.lineTo(x,y); } g.stroke();
+    // partikel lumpur
+    const n=Math.min(parts.length,Math.round(Math.pow(ntu,.8)*0.9));
+    for(let i=0;i<n;i++){ const p=parts[i];
+      p.y += (K.pumpOn? (Math.random()-.55)*0.02 : 0.0009*p.v*(1+K.speed*.3));
+      if(K.pumpOn) p.x += (Math.random()-.5)*0.01;
+      if(p.y>1||p.y<0){ p.y=Math.random()*0.2; p.x=Math.random(); }
+      p.x=(p.x+1)%1;
+      const py=wt+4+p.y*(bottom-sedH-wt-6), px=T.wx+3+p.x*(T.ww-6);
+      g.fillStyle=`rgba(96,66,30,${p.a})`; g.beginPath(); g.arc(px,py,p.s,0,7); g.fill(); }
+  }
+  if(sedH>0.5){ g.fillStyle="#6e5130"; g.beginPath(); g.moveTo(T.wx,bottom); g.lineTo(T.wx,bottom-sedH*.8); g.quadraticCurveTo(T.wx+T.ww/2,bottom-sedH*1.2,T.wx+T.ww,bottom-sedH*.8); g.lineTo(T.wx+T.ww,bottom); g.fill(); }
+  // probe HydroGuard terpasang di PELAMPUNG: ikut naik-turun dengan permukaan air
+  const fy=Math.min(wt+Math.sin(now/(K.pumpOn?140:600))*(K.pumpOn?1.6:.6), bottom-18);
+  g.strokeStyle="#1b1b1b"; g.lineWidth=1.2;
+  [410,421,432,443].forEach((x,i)=>{ g.beginPath(); g.moveTo(x,fy-16); g.bezierCurveTo(x-10+i*3,fy-40,452-i*2,T.wy+30,446,T.wy); g.stroke(); });
+  g.fillStyle="#151515"; g.fillRect(407,fy-16,6,12); g.fillStyle="rgba(215,235,245,.9)"; g.fillRect(408,fy+2,4,11); g.beginPath(); g.arc(410,fy+14,3,0,7); g.fill();
+  g.fillStyle="#151515"; g.fillRect(418,fy-16,6,30); g.fillStyle="#c9d0d6"; g.fillRect(418.5,fy+14,1.4,4); g.fillRect(422,fy+14,1.4,4);
+  g.fillStyle="#151515"; g.fillRect(428,fy-16,8,18); g.fillRect(428,fy+2,3,12); g.fillRect(433,fy+2,3,12);
+  g.fillStyle="#1b1b1b"; g.fillRect(441,fy-16,4,10); g.fillStyle="#cfd5da"; g.fillRect(441,fy-6,4,22);
+  g.fillStyle="#f4f6f8"; rr(g,402,fy-5,48,9,4); g.fill(); g.strokeStyle="#8d9aa6"; g.lineWidth=1.2; g.stroke();
+  g.fillStyle="#c8d0d7"; g.fillRect(402,fy-4,4,7); g.fillRect(446,fy-4,4,7);
+  if(K.level>0){ g.fillStyle=rgba(waterRGB(ntu),Math.min(.6,Math.pow(ntu/900,.6)*.65)); g.fillRect(T.wx,wt,T.ww,bottom-wt); }
+  if(K.pumpOn){ g.strokeStyle=inCol; g.lineWidth=5; g.beginPath(); g.moveTo(390,T.wy); g.lineTo(390+Math.sin(now/70)*1.2,wt); g.stroke();
+    g.strokeStyle="rgba(255,255,255,.7)"; g.lineWidth=1.2; const p=(now/400)%1; g.beginPath(); g.ellipse(390,wt+1,6+p*16,2+p*3,0,0,7); g.stroke(); }
+  g.restore();
+  g.strokeStyle="#7f93a3"; g.lineWidth=2; rr(g,T.wx,T.wy,T.ww,T.wh,9); g.stroke();
+  g.fillStyle="#0b2545"; g.font="700 11px system-ui,Arial"; g.textAlign="left"; g.fillText(`${Math.round(frac*100)}%`,T.wx+5,T.wy+14);
+  tagK(g,228,150,"Toren 1000 L");
+
+  /* pompa */
+  g.fillStyle="#3b3f45"; g.fillRect(194,566,86,8);
+  g.fillStyle="#2f6fd0"; rr(g,200,526,46,40,6); g.fill();
+  g.strokeStyle="rgba(255,255,255,.35)"; g.lineWidth=1.4; for(let x=206;x<242;x+=6){ g.beginPath(); g.moveTo(x,530); g.lineTo(x,562); g.stroke(); }
+  g.fillStyle="#9aa3ab"; g.beginPath(); g.arc(259,546,17,0,7); g.fill(); g.fillStyle="#c7cdd2"; g.beginPath(); g.arc(259,546,11,0,7); g.fill();
+  if(K.pumpOn) K.fan+=0.4;
+  g.strokeStyle="#555"; g.lineWidth=2.4; for(let i=0;i<4;i++){ const a=K.fan+i*Math.PI/2; g.beginPath(); g.moveTo(259,546); g.lineTo(259+Math.cos(a)*9,546+Math.sin(a)*9); g.stroke(); }
+  g.fillStyle=K.pumpOn?"#3dff7a":"#2b3a2f"; g.beginPath(); g.arc(210,534,2.6,0,7); g.fill();
+  tagK(g,190,598,K.pumpOn?"Pompa: menyala":"Pompa: mati");
+
+  /* HydroGuard: kotak di atas tutup toren, kabel probe turun lewat cable gland ke pelampung */
+  const okSt=K.read?K.read.normal:true;
+  g.fillStyle="#6d767e"; g.fillRect(424,106,44,4);
+  g.fillStyle="#eceff2"; rr(g,420,74,52,33,5); g.fill(); g.strokeStyle="#9aa4ae"; g.lineWidth=1.5; g.stroke();
+  g.fillStyle="#0b2545"; g.font="800 8.5px system-ui,Arial"; g.textAlign="center"; g.fillText("HydroGuard",446,85);
+  g.fillStyle="#18243a"; rr(g,426,89,40,13,2); g.fill(); g.fillStyle="#c3c9cf"; g.fillRect(450,91,13,9); g.fillStyle="#3a2d8f"; g.fillRect(429,91,9,9);
+  g.fillStyle="#ff3030"; g.beginPath(); g.arc(444,95.5,1.7,0,7); g.fill();
+  g.fillStyle="#3b4148"; g.fillRect(440,107,12,6);
+  const pw=(now/700)%1; g.strokeStyle=`rgba(31,111,235,${1-pw})`; g.lineWidth=2;
+  for(let i=0;i<3;i++){ const r=6+i*6+pw*5; g.beginPath(); g.arc(472,75,r,-Math.PI*.5,-Math.PI*.1); g.stroke(); }
+  tagK(g,484,96,okSt?"Status: NORMAL":"Status: PERLU DICEK",true);
+  if(K.level<0.15*CAP){ tagK(g,484,118,"Air terlalu sedikit: probe menyentuh dasar",false); }
+
+  /* rumah */
+  g.fillStyle="#b2553b"; g.beginPath(); g.moveTo(598,318); g.lineTo(850,196); g.lineTo(1102,318); g.fill();
+  g.fillStyle="#f3e6d0"; g.fillRect(620,316,460,GY-316);
+  g.fillStyle="#fbf7ef"; g.fillRect(636,332,428,GY-332);
+  // jendela
+  gr=g.createLinearGradient(0,360,0,430); gr.addColorStop(0,rgba(top)); gr.addColorStop(1,rgba(bot)); g.fillStyle=gr; g.fillRect(960,362,86,66);
+  g.strokeStyle="#fff"; g.lineWidth=4; g.strokeRect(960,362,86,66); g.beginPath(); g.moveTo(1003,362); g.lineTo(1003,428); g.moveTo(960,395); g.lineTo(1046,395); g.stroke();
+  if(rk>0.05){ g.strokeStyle=`rgba(220,235,250,${rk*.8})`; g.lineWidth=1; for(let i=0;i<10;i++){ const x=962+((i*17+now*0.3)%84), y=364+((i*29+now*0.6)%60); g.beginPath(); g.moveTo(x,y); g.lineTo(x-2,y+7); g.stroke(); } }
+  // pintu
+  g.fillStyle="#8b5e3c"; g.fillRect(990,470,56,100); g.fillStyle="#f2c94c"; g.beginPath(); g.arc(1036,522,3,0,7); g.fill();
+  // router
+  g.fillStyle="#f7f7f7"; rr(g,878,338,56,14,4); g.fill(); g.strokeStyle="#bbb"; g.lineWidth=1; g.stroke();
+  g.strokeStyle="#444"; g.lineWidth=2.5; g.beginPath(); g.moveTo(884,338); g.lineTo(880,322); g.moveTo(928,338); g.lineTo(932,322); g.stroke();
+  [890,898,906].forEach((x,i)=>{ g.fillStyle=(Math.floor(now/300+i)%3)?"#2fd36b":"#1a8c46"; g.beginPath(); g.arc(x,345,2,0,7); g.fill(); });
+  g.fillStyle="#5d6b7a"; g.font="600 9.5px system-ui,Arial"; g.textAlign="center"; g.fillText("Router Wi-Fi",906,366);
+  // dapur
+  g.fillStyle="#8b6a45"; g.fillRect(690,470,240,10); g.fillStyle="#c99a63"; g.fillRect(694,480,232,90);
+  g.strokeStyle="rgba(0,0,0,.15)"; g.lineWidth=1.5; [770,850].forEach(x=>{ g.beginPath(); g.moveTo(x,484); g.lineTo(x,566); g.stroke(); });
+  g.fillStyle="#cfd6dc"; rr(g,742,462,96,24,5); g.fill();
+  if(K.basin>0.02){ g.fillStyle=rgba(waterRGB(ntu),.9); const bh=K.basin*16; g.fillRect(746,482-bh,88,bh); }
+  // keran
+  g.fillStyle="#b9c0c7"; g.fillRect(781,420,9,24); g.beginPath(); g.moveTo(781,436); g.quadraticCurveTo(781,428,800,432); g.lineTo(806,436); g.lineTo(806,442); g.lineTo(790,442); g.closePath(); g.fill();
+  g.fillStyle=K.keran?"#1f6feb":"#d64545"; g.fillRect(772,428,10,6);
+  if(flowOut){ g.strokeStyle=rgba(waterRGB(ntu),.9); g.lineWidth=4.5; g.beginPath(); g.moveTo(802,443); g.lineTo(802+Math.sin(now/60)*1.1,482-K.basin*16); g.stroke(); }
+  g.fillStyle="#5d6b7a"; g.font="600 10px system-ui,Arial"; g.textAlign="center"; g.fillText("Dapur",810,515);
+  tagK(g,646,350,"Rumah");
+
+  /* hujan */
+  if(rk>0.01){ g.strokeStyle=`rgba(210,225,240,${.55*rk})`; g.lineWidth=1.2; g.beginPath();
+    drops.forEach(d=>{ d.y+=d.v*14; d.x-=d.v*3; if(d.y>GY){ d.y=-20; d.x=Math.random()*KW*1.1; }
+      if(!(d.x>620&&d.x<1080&&d.y>316)) { g.moveTo(d.x,d.y); g.lineTo(d.x-3,d.y+d.l); } }); g.stroke(); }
+
+  /* petunjuk interaksi */
+  if(!storyOn){
+    hint(g,237,505,"klik pompa",now); hint(g,815,428,"klik keran",now); hint(g,1010,150,"klik langit: hujan/cerah",now);
+    hint(g,366,280,"",now); tagK(g,232,292,"klik katup: kuras",false); hint(g,446,66,"",now);
+  }
+  if(K.hl){ const p=(now/700)%1; g.strokeStyle=`rgba(255,170,0,${.9-p*.6})`; g.lineWidth=3; g.beginPath(); g.arc(K.hl[0],K.hl[1],K.hl[2]+p*10,0,7); g.stroke(); }
+}
+
+/* ---------- interaksi ---------- */
+const HIT = [
+  {id:"pump", r:[192,515,92,62]}, {id:"tap", r:[766,412,52,40]}, {id:"valve", r:[344,268,34,24]},
+  {id:"hg", r:[414,68,64,46]}, {id:"toren", r:[330,100,140,166]}, {id:"well", r:[66,505,110,170]},
+  {id:"house", r:[620,316,460,254]}, {id:"sky", r:[0,0,1200,190]},
+];
+function kHit(e){ const b=kcv.getBoundingClientRect(); const x=(e.clientX-b.left)/b.width*KW, y=(e.clientY-b.top)/b.height*KH;
+  return HIT.find(h=>x>=h.r[0]&&x<=h.r[0]+h.r[2]&&y>=h.r[1]&&y<=h.r[1]+h.r[3]); }
+kcv.addEventListener("mousemove",e=>{
+  const h=kHit(e), tipEl=$("ktip");
+  kcv.style.cursor = h&&["pump","tap","valve","sky","hg"].includes(h.id) ? "pointer":"default";
+  let html="";
+  const q=K.q, n=q.c+q.f;
+  if(h?.id==="toren") html=`<b>Toren (kondisi nyata)</b><br>Isi: ${Math.round(K.level)} L (${Math.round(K.level/10)}%)<br>Kekeruhan: ${Math.round(n)} NTU<br>TDS: ${Math.round(q.tds)} ppm · pH ${q.ph.toFixed(2)}<br>Suhu: ${q.T.toFixed(1)} °C<br>Endapan di dasar: ${K.sed<2?"hampir tidak ada":K.sed<120?"tipis":"tebal"}`;
+  else if(h?.id==="well") html=`<b>Sumur bor (kondisi nyata)</b><br>Kekeruhan: ${Math.round(K.well.ntu)} NTU<br>TDS: ${Math.round(K.well.tds)} ppm · pH ${K.well.ph.toFixed(2)}`;
+  else if(h?.id==="hg"&&K.read) html=`<b>HydroGuard (hasil baca)</b><br>${K.read.line.replace("[HydroGuard] ","").split(" | ").join("<br>")}${K.read.empty?"<br><i>Air terlalu sedikit: pelampung kandas dan probe menyentuh dasar, hasil baca tidak berarti</i>":""}`;
+  else if(h?.id==="pump") html=`<b>Pompa air</b> (${K.pumpMode==="auto"?"otomatis":K.pumpMode})<br>Klik untuk menyalakan/mematikan.`;
+  else if(h?.id==="tap") html=`<b>Keran dapur</b><br>Klik untuk ${K.keran?"menutup":"membuka"}.`;
+  else if(h?.id==="valve") html=`<b>Katup kuras toren</b><br>Klik untuk menguras dan menyikat toren.`;
+  else if(h?.id==="sky") html=`Klik langit untuk ${K.rain?"menghentikan hujan":"menurunkan hujan deras"}.`;
+  if(!html){ tipEl.style.display="none"; return; }
+  const wb=$("kwrap").getBoundingClientRect();
+  tipEl.innerHTML=html; tipEl.style.display="block";
+  tipEl.style.left=Math.min(wb.width-280,e.clientX-wb.left+14)+"px"; tipEl.style.top=(e.clientY-wb.top+14)+"px";
+});
+kcv.addEventListener("mouseleave",()=>$("ktip").style.display="none");
+kcv.addEventListener("click",e=>{
+  const h=kHit(e); if(!h) return;
+  if(h.id==="pump") setPumpMode(K.pumpOn?"off":"on");
+  else if(h.id==="tap") setTap(!K.keran);
+  else if(h.id==="valve") kKuras();
+  else if(h.id==="sky") setRain(!K.rain);
+});
+function setPumpMode(m){ K.pumpMode=m; document.querySelectorAll("#kPump button").forEach(b=>b.classList.toggle("active",b.dataset.m===m)); }
+function setTap(v){ K.keran=v; $("kTap").textContent=v?"Tutup keran":"Buka keran"; }
+function setRain(v){ K.rain=v; document.querySelectorAll("#kRain button").forEach(b=>b.classList.toggle("active",+b.dataset.r===(v?1:0))); }
+function setKSpeed(v){ K.speed=v; document.querySelectorAll("#kSpeed button").forEach(b=>b.classList.toggle("active",+b.dataset.s===v)); }
+document.querySelectorAll("#kPump button").forEach(b=>b.onclick=()=>setPumpMode(b.dataset.m));
+document.querySelectorAll("#kRain button").forEach(b=>b.onclick=()=>setRain(b.dataset.r==="1"));
+document.querySelectorAll("#kSpeed button").forEach(b=>b.onclick=()=>setKSpeed(+b.dataset.s));
+$("kTap").onclick=()=>setTap(!K.keran);
+
+let ktoastT=0;
+function ktoast(t){ const el=$("ktoast"); el.textContent=t; el.classList.add("show"); clearTimeout(ktoastT); ktoastT=setTimeout(()=>el.classList.remove("show"),2600); }
+let pToastT=0;
+function phoneToast(t){ const el=$("kPToast"); $("kPToastTxt").textContent=t; el.style.display="block"; clearTimeout(pToastT); pToastT=setTimeout(()=>el.style.display="none",6000); }
+
+function kMud(){ K.well.ntu=Math.min(1500,K.well.ntu+800); ktoast("Lumpur masuk ke sumur, toren ikut keruh saat pompa mengisi"); }
+function kTawas(){ if(K.level<50){ ktoast("Toren hampir kosong"); return; } K.tawasUntil=K.t+180; K.q.ph=Math.max(3,K.q.ph-0.3); K.q.tds+=30; ktoast("Tawas dimasukkan, lumpur halus menggumpal dan cepat mengendap"); }
+function kKaporit(){ if(K.level<50){ ktoast("Toren hampir kosong"); return; } K.q.ph=Math.min(10,K.q.ph+1.6); K.q.tds+=120; ktoast("Kaporit terlalu banyak, pH air naik"); }
+function kKuras(){ if(K.level<=0.5&&K.sed<1){ ktoast("Toren sudah kosong dan bersih"); return; } K.drain=true; ktoast("Katup kuras dibuka, toren dikosongkan"); }
+function kJump(){ for(let i=0;i<240;i++) stepK(0.25); ktoast("Waktu dilompati 1 jam"); }
+$("eMud").onclick=kMud; $("eTawas").onclick=kTawas; $("eKaporit").onclick=kKaporit; $("eKuras").onclick=kKuras; $("eJump").onclick=kJump;
+
+/* ---------- panel & HP ---------- */
+let kDashDirty=true;
+function kPanel(){
+  const day=Math.floor(K.t/1440)+1;
+  $("kClock").textContent=`Hari ${day} · ${kTime(K.t)}`; $("kPhoneClock").textContent=kTime(K.t);
+  $("kWeather").textContent=K.rain?"🌧 Hujan deras":((K.t/60)%24>6&&(K.t/60)%24<18?"☀ Cerah":"☾ Malam cerah");
+  $("kPumpChip").innerHTML=`<span class="dot ${K.pumpOn?"g":""}"></span> Pompa: ${K.pumpMode==="auto"?"otomatis":K.pumpMode}${K.pumpOn?" (menyala)":""}`;
+  const r=K.read; if(!r) return;
+  const vals=[`${cf(r.suhu,1)} °C`,`${cf(r.tds,0)} ppm`,cf(r.ph,2),`${cf(r.keruh,2)} V`];
+  const bad=[false,r.bad.includes("TDS"),r.bad.includes("pH"),r.bad.includes("kekeruhan")];
+  vals.forEach((v,i)=>{ $("kv"+i).textContent=v; $("kt"+i).classList.toggle("bad",bad[i]); });
+  const st=$("kStatus"); st.className="bigstatus "+(r.normal?"ok":"bad");
+  st.innerHTML = r.normal?"NORMAL<small>air aman dipakai sehari-hari</small>":`PERLU DICEK<small>penyebab (dibaca dari nilai): ${r.bad.join(", ")}</small>`;
+  if(kDashDirty){ kDashDirty=false; kDash(); }
+}
+function kDash(){
+  const data=K.sent; const F=[["suhu",1,"°C"],["tds",0,"ppm"],["ph",2,""],["keruh",2,"V"]];
+  F.forEach((f,i)=>{
+    const cv=$("kfc"+i), g=cv.getContext("2d"), W=cv.width, H=cv.height; g.clearRect(0,0,W,H);
+    if(!data.length) return;
+    const vals=data.map(d=>d[f[0]]); let mn=Math.min(...vals), mx=Math.max(...vals);
+    if(mx-mn<1e-6){ mn-=1; mx+=1; } const pad=(mx-mn)*.15; mn-=pad; mx+=pad;
+    const L=70,Rr=12,T=12,B=30;
+    g.strokeStyle="#e7e9ec"; g.lineWidth=1; g.fillStyle="#777"; g.font="20px Arial"; g.textAlign="right";
+    for(let k=0;k<=2;k++){ const y=T+(H-T-B)*k/2; g.beginPath(); g.moveTo(L,y); g.lineTo(W-Rr,y); g.stroke(); g.fillText((mx-(mx-mn)*k/2).toFixed(f[1]),L-8,y+7); }
+    if(f[0]==="keruh"){ const y=T+(H-T-B)*(1-(S.cal.KR-mn)/(mx-mn)); if(y>T&&y<H-B){ g.setLineDash([8,6]); g.strokeStyle="#e08a00"; g.beginPath(); g.moveTo(L,y); g.lineTo(W-Rr,y); g.stroke(); g.setLineDash([]); } }
+    const xs=k=>data.length<2?(L+W-Rr)/2:L+(W-L-Rr)*k/(data.length-1), ys=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+    g.strokeStyle="#d62020"; g.lineWidth=3; g.beginPath(); vals.forEach((v,k)=>k?g.lineTo(xs(k),ys(v)):g.moveTo(xs(k),ys(v))); g.stroke();
+    g.fillStyle="#777"; g.textAlign="center"; g.fillText(kTime(data[0].t),xs(0)+28,H-6); if(data.length>1) g.fillText(kTime(data[data.length-1].t),xs(data.length-1)-28,H-6);
+    $("kfv"+i).textContent=`${cf(vals[vals.length-1],f[1])} ${f[2]}`;
+  });
+  const last=data[data.length-1];
+  if(last){ $("kLamp").className="lamp "+(last.status?"g":"r"); $("kLampTxt").textContent=last.status?"1 = NORMAL":"0 = PERLU DICEK"; $("kTsInfo").textContent=`${K.sent.length} titik · terakhir ${kTime(last.t)}`; }
+}
+
+/* ---------- cerita kasus otomatis ---------- */
+let storyOn=false, storyAbort=false;
+const kWait=[];
+function kUntil(cond){ return new Promise(res=>kWait.push({cond,res})); }
+const kAfter=min=>{ const t=K.t+min; return kUntil(()=>K.t>=t); };
+const kSleep=ms=>new Promise(r=>setTimeout(r,ms));
+function cap(step,text,hl){ const el=$("kcap"); el.style.display="block"; el.innerHTML=`<span class="stp">Langkah ${step} dari 10</span>${text}`; K.hl=hl||null; }
+async function story(){
+  if(storyOn) return; storyOn=true; storyAbort=false; K.boost=false;
+  $("kPlay").disabled=true; $("kFast").disabled=false; $("kStop").disabled=false;
+  resetK(false);
+  const go=async(p)=>{ const r=await p; if(storyAbort) throw "stop"; return r; };
+  try{
+    if(S.cal.KR<3.6){ S.cal.KR=4.12; syncCal(); }
+    cap(1,`<b>Pagi.</b> Air toren jernih, HydroGuard <b>NORMAL</b>. Probe di pelampung selalu terendam.`,[446,92,36]);
+    setKSpeed(5); await go(kAfter(30));
+    cap(2,`<b>Mandi &amp; mencuci.</b> Keran dibuka, air toren berkurang.`,[790,436,26]);
+    setTap(true); setKSpeed(20); await go(kUntil(()=>K.pumpOn));
+    cap(3,`<b>Air di bawah 40%.</b> Pompa otomatis mengisi toren.`,[237,546,40]);
+    setTap(false); await go(kUntil(()=>!K.pumpOn));
+    cap(4,`<b>Hujan deras.</b> Lumpur masuk ke sumur, air sumur jadi coklat.`,[120,640,46]);
+    setRain(true); setKSpeed(20); await go(kAfter(120));
+    cap(5,`<b>Keran dipakai lagi.</b> Pompa mengisi toren dengan air sumur yang keruh.`,[400,190,84]);
+    setRain(false); setTap(true); await go(kUntil(()=>K.pumpOn)); setTap(false); setKSpeed(5);
+    const hit = await go(Promise.race([kUntil(()=>K.read&&!K.read.normal), kAfter(90).then(()=>false)]));
+    if(hit!==false){
+      cap(6,`<b>Terdeteksi!</b> Tegangan kekeruhan ${cf(K.read.keruh,2)} V → <b>PERLU DICEK</b>, juga tampil di HP.`,[446,92,36]);
+      await go(kSleep(4500));
+    } else { cap(6,`Air sedikit keruh, tapi belum melewati batas sensor → masih NORMAL.`,[446,92,36]); await go(kSleep(5000)); }
+    await go(kUntil(()=>!K.pumpOn));
+    cap(7,`<b>Tindakan.</b> Pompa dimatikan, toren diberi tawas agar lumpur cepat mengendap.`,[400,190,84]);
+    setPumpMode("off"); kTawas(); setKSpeed(20);
+    await go(Promise.race([kUntil(()=>K.read&&K.read.normal&&K.q.c+K.q.f<120), kAfter(300)]));
+    cap(8,`<b>Lumpur mengendap.</b> Air kembali jernih → <b>NORMAL</b>.`,[400,248,60]);
+    setKSpeed(5); await go(kAfter(25));
+    cap(9,`<b>Besok pagi.</b> Toren dikuras dan disikat.`,[362,280,30]);
+    setKSpeed(20); K.boost=true; await go(kUntil(()=>{ const h=(K.t/60)%24; return K.t>1440 && h>=7; })); K.boost=false;
+    kKuras(); setKSpeed(5); await go(kUntil(()=>!K.drain));
+    cap(10,`<b>Toren terisi air bersih → NORMAL.</b> Selesai! Sekarang coba sendiri.`,[446,92,36]);
+    setPumpMode("auto"); setKSpeed(20); await go(kUntil(()=>K.level>=0.95*CAP-1||!K.pumpOn&&K.level>500)); setKSpeed(5);
+    await go(kSleep(5000));
+  }catch(e){}
+  endStory();
+}
+function endStory(){ storyOn=false; K.boost=false; K.hl=null; $("kcap").style.display="none";
+  $("kPlay").disabled=false; $("kFast").disabled=true; $("kStop").disabled=true; kWait.splice(0).forEach(w=>w.res(false)); }
+$("kPlay").onclick=story;
+$("kStop").onclick=()=>{ storyAbort=true; endStory(); };
+$("kFast").onclick=()=>{ K.boost=true; };
+function resetK(clearLog=true){
+  const sp=K?K.speed:5; K=newK(); K.speed=sp; setPumpMode("auto"); setTap(false); setRain(false); setKSpeed(sp);
+  $("klog").innerHTML=""; kLogLines.length=0; K.read=kRead(); kRecord(K.read); kDashDirty=true; $("kPToast").style.display="none";
+}
+$("kReset").onclick=()=>{ if(storyOn){ storyAbort=true; endStory(); } resetK(); };
+
+/* ---------- loop animasi ---------- */
+let kPrev=performance.now(), kPanelT=0;
+function kFrame(now){
+  const dtR=Math.min(100,now-kPrev); kPrev=now;
+  if(!$("tabKasus").hidden){
+    let dt=dtR/1000*K.speed*(K.boost?10:1);
+    while(dt>0){ const h=Math.min(0.25,dt); dt-=h; stepK(h);
+      for(let i=kWait.length-1;i>=0;i--){ if(storyAbort){ kWait[i].res(false); kWait.splice(i,1); continue; } if(kWait[i].cond()){ const w=kWait[i]; kWait.splice(i,1); K.boost=false; w.res(true); } } }
+    K.rainVis+=((K.rain?1:0)-K.rainVis)*Math.min(1,dtR/900);
+    drawK(now);
+    if(now-kPanelT>200){ kPanelT=now; kPanel(); }
+  }
+  requestAnimationFrame(kFrame);
+}
+resetK(); requestAnimationFrame(kFrame);
+
+
+
+/* ---------- tab ---------- */
+function showTab(id){
+  document.querySelectorAll(".tabpane").forEach(p=>p.hidden=(p.id!==id));
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+  if(id==="tabKasus") kDashDirty=true;
+}
+document.querySelectorAll(".tab-btn").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("startCase").onclick=()=>{ $("splash").classList.add("hide"); showTab("tabKasus"); };
+</script>
+</body>
+</html>
